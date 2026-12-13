@@ -1,6 +1,6 @@
 # quant-pricing-notes
 
-Private collection of research notes, Python implementations, and Lean 4 formalizations for pricing and bounding structured derivatives.
+Some research notes, Python implementations, and Lean 4 formalizations for pricing and bounding structured derivatives.
 
 Each product lives in its own top-level subdirectory with a consistent layout:
 
