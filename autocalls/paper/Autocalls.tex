@@ -1,324 +1,313 @@
-\documentclass[11pt,a4paper]{article}
-\usepackage[left=24mm,right=24mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
-\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
-\definecolor{ink}{RGB}{22,47,70}
-\definecolor{sea}{RGB}{0,99,95}
-\hypersetup{colorlinks=true,urlcolor=sea,linkcolor=sea,pdftitle={Autocalls from finitely many option quotes}}
-\pagestyle{fancy}\fancyhf{}
-\fancyhead[L]{\small\sffamily\color{sea} MATHEMATICAL FINANCE\quad / \quad RESEARCH NOTE}
-\fancyhead[R]{\small\sffamily\color{ink}13 DECEMBER 2026}
-\fancyfoot[L]{\small\sffamily\color{ink}Autocalls from finitely many option quotes}
-\fancyfoot[R]{\small\sffamily\color{sea}\thepage}
-\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
-\setlength{\emergencystretch}{2em}
-\newcommand{\head}[1]{{\Large\sffamily\bfseries\color{ink} #1\par}\vspace{4pt}}
-\newcommand{\subh}[1]{\par\smallskip{\large\sffamily\bfseries\color{sea} #1\par}}
-\newcommand{\E}{\mathbb E}
-\newcommand{\R}{\mathbb R}
-\newcommand{\one}{\mathbf 1}
-\newcommand{\cx}{\preceq_{\rm cx}}
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cx}{\preceq_{\mathrm{cx}}}
 \newcommand{\cav}{\operatorname{cav}}
-\newcommand{\refp}[2]{\href{#1}{#2}}
-\raggedbottom
+
+\title{Autocalls from Finitely Many Option Quotes}
+\author{}
+\date{December 13, 2026}
+
 \begin{document}
-{\sffamily\bfseries\color{ink}\fontsize{25}{29}\selectfont Autocalls from finitely many\\option quotes\par}
-\vspace{5pt}
-{\large\color{sea}Sharp bounds, exact barrier conventions and a verifiable hedge\par}
-\bigskip
-A dealer sees discrete bid and ask quotes. Pricing a multi-year autocall usually entails filling in the option surface and specifying how future prices depend on past prices. How much of the dealer's price is forced by the quotes themselves?
+\maketitle
 
-\subh{Main result}
-For a single nonnegative martingale, a finite set of observation dates and a contract with finitely many internal states, suppose each spot interval determines the state update and carries an affine cash flow. Allow distinct rules and cash flows at the endpoints. Let $K$ be the number of distinct positive knots in the union of quoted strikes, triggers and payoff breakpoints. Let $D$ count date and incoming state pairs.
+\begin{abstract}
+Given a finite panel of European call bid and ask quotes on a single nonnegative asset, we characterize the sharp model-free price bounds and pathwise superhedges for finite-state path-dependent notes such as autocalls. Let $K$ count distinct positive strikes, triggers, and payoff breakpoints, and let $J \in [0, 2K]$ count distinct discontinuity sides where a contractual payoff or state transition differs from its left or right limit. Every attainable vector of quote values and expected cash flows can be realized by a martingale supported on at most $K + J + 2$ common spot levels across all observation dates and states. When observation dates are unrestricted, this bound is sharp even when the market observes only European calls and the price of one autocallable note. We also give a finite linear-programming reduction for closure and endpoint attainment, show that the raw pathwise superhedge cost equals the zero-spread perturbation limit of sharp calibrated bounds, construct a three-date counterexample to greedy local-shadow recursion, and verify an exact rational lower hedge for a three-year quarterly autocall.
+\end{abstract}
 
-\textbf{Every attainable vector of quote values and expected cash flows can be reproduced using at most $3K+2$ common spot levels across all dates and states.} The locations can depend on the vector. Optimizing over them is unnecessary. An exact characterization uses $(3K+2)D$ mass and moment coordinates. Sharp bounds follow from linear programming (LP), with additional linear feasibility tests at degenerate quotes.
+\section{Market setup and state transitions}
+\label{sec:setup}
 
-The economic content of the proof is that pooling can take place independently inside each contract state. A single choice of support points then preserves all the required convex orders simultaneously. The construction includes the unbounded tail.
+Work in discounted units with deterministic initial spot $S_0 = s_0 > 0$. An admissible pricing model is an integrable nonnegative martingale $(S_1, \dots, S_n)$ on $n$ observation dates. Deterministic interest rates and proportional dividend yields can be absorbed by dividing spot by its forward and rescaling strikes and triggers at each date.
 
-\subh{A decision for a hypothetical desk}
-Consider a credit-free three-year note with quarterly conditional coupons of 1.4 per 100. Use 202 synthetic call quotes, zero carry and a half-spread of one basis point of initial spot. The computed range per 100 is
+The market quotes finitely many European calls across dates, possibly on different strike sets at each date, with bid and ask bounds
+\begin{equation}
+\label{eq:quotes}
+b_{ij} \le \E[(S_i - k_{ij})^+] \le a_{ij}.
+\end{equation}
+Equal bid and ask impose an exact quote. Underlying shares and cash trade frictionlessly. A static option portfolio pays asks on long positions and receives bids on short positions.
+
+Let $J_i$ denote the finite internal contract state just before date $i$, starting from a fixed $J_1$. On date $i$, the pair $(J_i, S_i)$ determines a discounted cash flow $f_i(J_i, S_i)$ and the next state $J_{i+1} = T_i(J_i, S_i)$, with total discounted payoff $F = \sum_{i=1}^n f_i(J_i, S_i)$. An autocall tracks at least live and terminated states, and can also track missed memory coupons or a discrete knock-in flag. Retaining a terminated state is necessary because vanilla calls on the underlying still expire after early redemption.
+
+Let $0 < k_1 < \dots < k_K$ be the union of all quoted strikes, triggers, and payoff breakpoints across all dates. These $K$ knots partition $[0, \infty)$ into cells
 \[
-\boxed{100.42551\ \leq\ V\ \leq\ 110.45277}
-\qquad\text{(rounded numerical LP endpoints).}
+[0, k_1), \quad \{k_1\}, \quad (k_1, k_2), \quad \dots, \quad \{k_K\}, \quad (k_K, \infty).
 \]
-A separate proof gives the exact lower certificate $112978699169/1125000000$ for the supplied outward-rounded quotes. It uses 26 nonzero call positions and dynamic trading in the underlying. A standalone checker needs only rational arithmetic. With a five-basis-point half-spread the numerical interval contains par.
+On each open interval (and on $[0, k_1)$), $T_i(s, x)$ is constant in $x$ and $f_i(s, x)$ is affine in $x$. At $x = 0$, both agree with their right limits. At each positive knot $k_j$, the rule and payoff at equality are arbitrary.
 
-\subh{What is established}
-The theorem is about sharp model-consistent bounds, including a test of endpoint attainment. It does not produce a unique price or a model of issuer credit. The example illustrates a financing and hedging calculation under explicit assumptions. No traded mispricing is claimed. The proposed contribution is the simultaneous support reduction with exact treatment of ties and boundary quotes. Priority remains open.
+Flag the left side of knot $k$ if, for some date $i$ and incoming state $s$, either $f_i(s, k)$ or $T_i(s, k)$ differs from its left limit at $k$. Flag the right side analogously. Let $J$ count all flagged sides across the $K$ knots, counting each affected side once, so $0 \le J \le 2K$. A standard trigger $S_i \ge B$ flags the left side of $B$ and leaves the right side unflagged, whereas a continuous payoff kink flags neither side.
 
-\newpage
-\head{1\quad The market and the sufficient statistics}
-Use discounted units with $S_0=s_0>0$. Let $S_i\geq0$ be an integrable martingale at $n$ dates. With deterministic rates and proportional yields one can use spot divided by its deterministic forward and discount the cash flows separately. Rescale every strike and trigger to the corresponding date. All amounts below use one numeraire.
-
-There is a finite list of calls, possibly on different strike sets at different dates, with
+For each date $i$ and incoming state $s$, define the subprobability measure $\nu_{i,s}(A) = Q(J_i = s, S_i \in A)$. For each date $i < n$ and outgoing state $r$, define the routed source and destination measures
 \[
- b_{ij}\leq \E (S_i-k_{ij})^+\leq a_{ij}.
+\rho_{i,r} = \sum_s \one_{\{T_i(s, \cdot) = r\}} \nu_{i,s}, \qquad \sigma_{i,r} = \nu_{i+1, r}.
 \]
-Equal bid and ask impose exact quotes. The underlying and cash trade frictionlessly. The holder of static options pays asks when buying and receives bids when selling.
 
-Let $J_i$ denote the internal state just before date $i$, with fixed $J_1$. The total discounted claim is $F=\sum_i f_i(J_i,S_i)$ and $J_{i+1}=T_i(J_i,S_i)$. An autocall has live and terminated states. A memory coupon can add a counter of missed payments, and a discretely observed knock-in can add a flag. A terminated state is retained because vanilla options still trade on the underlying after redemption.
-
-Use the same knots $0<k_1<\cdots<k_K$ at every date. The cells are
+\begin{proposition}[Convex-order characterization]
+\label{prop:strassen}
+A collection of nonnegative subprobability measures $\{\nu_{i,s}\}$ is realized by an integrable martingale satisfying~\eqref{eq:quotes} if and only if $\nu_{1, J_1}$ has mass $1$ and mean $s_0$, the quote bounds~\eqref{eq:quotes} hold, and
 \[
- [0,k_1),\ \{k_1\},\ (k_1,k_2),\ \ldots,\ \{k_K\},\ (k_K,\infty).
+\rho_{i,r} \cx \sigma_{i,r} \qquad \text{for every } i < n \text{ and every } r,
 \]
-On each cell and in each state $T_i$ is constant and $f_i$ affine in spot. At a singleton specify the exact contract value and update. Zero shares its rule with the first interval. Additional positive knots are harmless.
+where convex order includes equal total masses and equal first moments.
+\end{proposition}
 
-\subh{The two measures for each transition}
-Write $\nu_{i,s}(A)=Q(J_i=s,S_i\in A)$. For state $r$ at the next date define
+\begin{proof}
+Necessity follows from conditional Jensen's inequality because $J_{i+1} = T_i(J_i, S_i)$ is determined at date $i$. Conversely, normalize each nonzero pair $(\rho_{i,r}, \sigma_{i,r})$ and apply Strassen's martingale coupling theorem to obtain a martingale transition kernel $K_{i,r}(x, dy)$. Draw $S_1 \sim \nu_{1, J_1}$, compute $r = T_i(J_i, S_i)$ at each date $i$, and draw $S_{i+1} \sim K_{i,r}(S_i, \cdot)$. The resulting process has conditional mean $S_i$ given the entire past and matches every $\nu_{i,s}$, imposing no Markov restriction on admissible input models.
+\end{proof}
+
+\section{Sharp common support: $K + J + 2$ spot levels}
+\label{sec:support}
+
+For each $(i, s)$, record the mass $p = \int_C d\nu_{i,s}$ and first moment $m = \int_C x \, d\nu_{i,s}$ on every interval cell $C$, together with the atom $\nu_{i,s}(\{k\})$ at each knot $k$. Cell routing, option quotes, and expected cash flows are linear in these coordinates.
+
+\paragraph{Test A (interval membership).}
+On a bounded interval $(a, b)$ with $a > 0$, set $l = (bp - m)/(b - a)$ and $r = (m - ap)/(b - a)$, require $l \ge 0$ and $r \ge 0$, and impose $l = 0 \Leftrightarrow r = 0$. On $[0, k_1)$, set $l = (k_1 p - m)/k_1 \ge 0$ and $r = m/k_1 \ge 0$, and impose $l = 0 \Rightarrow r = 0$. On $(k_K, \infty)$, set $e = m - k_K p$, require $p \ge 0$ and $e \ge 0$, and impose $p = 0 \Leftrightarrow e = 0$. All knot atoms are nonnegative.
+
+\paragraph{Test B (convex order and contact derivatives).}
+For each transition pair $(\rho_{i,r}, \sigma_{i,r})$, require equal masses and first moments, and define the call gap $D(k) = \int (x - k)^+ d(\sigma_{i,r} - \rho_{i,r})(x)$. At every positive knot $k$, impose
+\begin{equation}
+\label{eq:testB}
+D(k) \ge 0, \qquad D(k) = 0 \implies D'_-(k) \le 0 \le D'_+(k),
+\end{equation}
+where $D'_-(k) = -(\sigma_{i,r} - \rho_{i,r})([k, \infty))$ and $D'_+(k) = -(\sigma_{i,r} - \rho_{i,r})((k, \infty))$ are linear in the cell masses and atoms.
+
+\begin{theorem}[Simultaneous realization on $K + J + 2$ levels]
+\label{thm:support}
+Suppose initial mass $1$, initial mean $s_0$, quote bounds~\eqref{eq:quotes}, Test A, and Test B hold. Then a single martingale realizes every recorded quote value, expected cash flow, and state-specific moment of the piecewise affine basis
 \[
- \rho_{i,r}=\sum_s\one_{\{T_i(s,\cdot)=r\}}\nu_{i,s},
- \qquad \sigma_{i,r}=\nu_{i+1,r}.
+\Phi(x) = \bigl(1,\; x,\; (x - k_j)^+,\; \one_{\{x \ge k\}} \text{ on left flags},\; \one_{\{x > k\}} \text{ on right flags}\bigr)
 \]
-A necessary and sufficient condition on these measures is
+using a common support of at most $K + J + 2$ spot levels across all dates and states. Conversely, every admissible martingale passes Tests A and B.
+\end{theorem}
+
+\begin{proof}
+Necessity of Test A follows by integrating the strictly positive distance to excluded endpoints on any occupied interval. Necessity of Test B follows because $D \ge 0$ everywhere and any zero $D(k) = 0$ is a global minimum, forcing $D'_-(k) \le 0 \le D'_+(k)$.
+
+For sufficiency, fix $\epsilon > 0$ small and $R > k_K$ large, and form the common grid consisting of $0$, the $K$ knots $k_1, \dots, k_K$, the point $k - \epsilon$ for each flagged left side, the point $k + \epsilon$ for each flagged right side, and $R$. This grid has $K + J + 2$ points. Keep all knot atoms and zero atoms unchanged. On each occupied interval cell, replace its mass and first moment $(p, m)$ by the unique two-point measure with the same mass and mean supported on its two adjacent grid endpoints, moving an endpoint inward by $\epsilon$ only when that side is flagged (and using $R$ at the top of the tail). By Test A, the conditional mean $m/p$ of every occupied open interval lies strictly inside it, so one small $\epsilon$ and one large $R$ make all two-point weights nonnegative simultaneously.
+
+Moving mass onto an unflagged knot endpoint preserves all payoffs and state transitions because both agree with the interval limit on unflagged sides. Consequently, the projection commutes with state routing and preserves all quote values, expected cash flows, knot call gaps $D(k)$, left slopes $D'_-(k)$ on flagged left sides, and right slopes $D'_+(k)$ on flagged right sides. Because no projected mass lies strictly between a knot $k$ and an adjacent shifted level $k \pm \epsilon$, the projected gap $\widehat{D}$ satisfies
 \[
- \rho_{i,r}\cx\sigma_{i,r}\qquad\text{for every }i<n,\ r,
+\widehat{D}(k - \epsilon) = D(k) - \epsilon D'_-(k), \qquad \widehat{D}(k + \epsilon) = D(k) + \epsilon D'_+(k).
 \]
-along with the initial mass $1$, initial mean $s_0$ at date 1 and the quote restrictions. Convex order on subprobabilities includes equal masses and first moments.
+At any positive $D(k)$, a sufficiently small $\epsilon$ keeps both values nonnegative; at any zero $D(k) = 0$, Test B gives the required signs directly. Moreover $\widehat{D}(0) = 0$ by equal first moments and $\widehat{D}(R) = 0$ by construction. Since $\widehat{D}$ is continuous, piecewise linear with kinks only at the $K + J + 2$ grid levels, and nonnegative at every grid level, $\widehat{D}(x) \ge 0$ for all $x \ge 0$. Applying Proposition~\ref{prop:strassen} yields the realizing martingale.
+\end{proof}
 
-\textbf{Proof.} Conditional Jensen gives necessity because the outgoing state is known at date $i$. Conversely, normalize each nonzero pair and apply Strassen's martingale theorem. At date $i$, calculate $r$ using the actual incoming state and spot and then draw from the kernel for $r$ conditional on spot. Each conditional mean is current spot even given the full past. Mixing reproduces $\sigma_{i,r}$. Repeat through maturity. From the deterministic initial value use the date 1 law directly. This argument imposes no Markov restriction on the admissible input models. \hfill$\square$
+\begin{remark}
+In the three-year autocall of Section~\ref{sec:experiment}, there are $K = 17$ positive knots and only three one-sided jumps (at $0.60$, $0.75$, and $1.00$), so $J = 3$. Theorem~\ref{thm:support} reduces the required common support from $3K + 2 = 53$ levels to $K + J + 2 = 22$ levels (440 moment coordinates across the 20 date-state pairs, compared with 1,060 in the full $(3K+2)D$ formulation).
+\end{remark}
 
-\newpage
-\head{2\quad Exactly which cell moments are possible?}
-For every $(i,s)$ record $p=\int_C d\nu_{i,s}$ and $m=\int_C x\,d\nu_{i,s}$ in each interval $C$. At each knot record just its atom. Cell-wise restriction, addition, all quote prices and the objective are linear operations on these coordinates.
+\subsection{Matching lower bound from European calls and one autocall}
 
-\subh{Test A. Actual membership of an interval}
-For $(a,b)$ use the nonnegative weights
+For an attainable dataset $\mathcal{D}$ consisting of European call quotes and the price $V$ of one note in the class of Section~\ref{sec:setup}, define the minimum common support size
 \[
- l=(bp-m)/(b-a),\qquad r=(m-ap)/(b-a).
+m(\mathcal{D}) = \min_{Q \in \mathcal{M}(\mathcal{D})} \left| \bigcup_{t=1}^n \operatorname{supp}_Q(S_t) \right|,
 \]
-Require $l=0\Rightarrow r=0$ and $r=0\Rightarrow l=0$. In the first cell $[0,b)$ require only $l=0\Rightarrow r=0$. For the tail $(a,\infty)$ use nonnegative $p$ and $e=m-ap$ and impose $p=0\Leftrightarrow e=0$. Atoms are nonnegative. These rules enforce the exact open or closed endpoints. The weights encode integrals of affine functions, even if the endpoint itself follows a different contractual rule.
+where $\mathcal{M}(\mathcal{D})$ is the set of calibrated martingales.
 
-\subh{Test B. Convex order at the knots and at contacts}
-For each pair $\rho,\sigma$ on page 2 require equal masses and first moments. Write
+\begin{theorem}[Sharp worst-case support with one note]
+\label{thm:lower}
+For every $K \ge 1$ and every $0 \le J \le 2K$, with observation dates unrestricted,
 \[
- D(k)=\int(x-k)^+\,d(\sigma-\rho)(x).
+\max_{\mathcal{D}} m(\mathcal{D}) = K + J + 2.
 \]
-At every positive knot impose
+For $1 \le J \le K$, the lower bound is attained by European calls and a single first-hit autocallable note paying $1 + c$ on early redemption and $\min(S_T, 1)$ at maturity. For $K < J \le 2K$, it is attained by European calls and one capital-protected autocallable with conditional coupons and mixed strict and weak barriers.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+Observed instruments & Sharp worst case \\
+\midrule
+European calls only ($J = 0$) & $K + 2$ \\
+Calls plus one single-barrier autocall ($J = 1$) & $K + 3$ \\
+Calls plus one autocall with $B$ distinct triggers ($J = B$) & $K + B + 2$ \\
+Calls plus one autocall triggering at every knot ($J = K$) & $2K + 2$ \\
+Mixed strict and weak barriers on both sides ($J = 2K$) & $3K + 2$ \\
+\bottomrule
+\end{tabular}
+\caption{Worst-case minimum common support size $m(\mathcal{D})$ as a function of knots $K$ and flagged discontinuity sides $J$.}
+\label{tab:support}
+\end{table}
+
+The mechanism is simple. Let $A$ be the event that an autocallable paying $1 + c$ on early call and $\min(S_T, 1)$ at maturity is called early. Writing the payoff as $1 - (1 - S_T)^+ + c \one_A + (1 - S_T)^+ \one_A$ and taking expectations gives
+\begin{equation}
+\label{eq:probcap}
+Q(A) \le \frac{V - 1 + P_T(1)}{c},
+\end{equation}
+where $P_T(1)$ is observed from put-call parity. Because $\{S_{t_i} \ge B_i\} \subseteq A$ for every observation date $t_i$ (even if the note redeemed earlier), one observed price $V$ caps $Q(S_{t_i} \ge B_i)$ simultaneously at every barrier.
+
+\paragraph{Exact two-strike example ($K = 2, J = 2, m = 6$).}
+Take $S_0 = 1$ with five dates and call quotes at strikes $1$ and $2$:
+\begin{center}
+\begin{tabular}{@{}crrl@{}}
+\toprule
+Date $t$ & $C_t(1)$ & $C_t(2)$ & Note rule \\
+\midrule
+1 & $0$ & $0$ & None \\
+2 & $1/40$ & $0$ & Early call if $S_2 \ge 1$ \\
+3 & $61/180$ & $0$ & Early call if live and $S_3 \ge 2$ \\
+4 & $1/2$ & $0$ & None \\
+5 & $3/4$ & $1/2$ & If live, pay $\min(S_5, 1)$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Early redemption pays $5/4$ ($c = 1/4$), and the observed note price is $V = 49/160$.
+
+Calls alone force four levels: $S_1 = 1$ a.s.\ from $C_1(1) = 0$; $S_4 \in \{0, 2\}$ with both points active from $C_4(2) = 0$ and $C_4(1) = 1/2 = \E[S_4]/2$; and some level above $2$ from $C_5(2) = 1/2 > 0$. By put-call parity, $P_5(1) = 3/4$, so~\eqref{eq:probcap} gives $Q(A) \le 4(49/160 - 1/4) = 9/40$. At date $2$, $Q(S_2 = 0) \le P_2(1) = 1/40$ and $Q(S_2 \ge 1) \le 9/40$, leaving mass at least $3/4$ in $(0, 1)$. At date $3$, $S_3 \le 2$ and $\{S_3 = 2\} \subseteq A$; without a level in $(1, 2)$, we would have $C_3(1) = Q(S_3 = 2) \le 9/40$, contradicting $C_3(1) = 61/180 > 9/40$.
+
+Six levels suffice. Set $S_1 = 1$, $Q(S_2 = 3/2) = 1/20$, and $Q(S_2 = 37/38) = 19/20$. Hold $3/2$ fixed into date $3$, and from $37/38$ send unconditional masses $1/60$ to $2$, $29/45 - 1/20$ to $3/2$, and the remainder to $0$. Then draw on $\{0, 2\}$ at date $4$ and $\{0, 4\}$ at date $5$, preserving conditional means. The support is $\{0, 37/38, 1, 3/2, 2, 4\}$, early call probabilities are $1/20$ and $1/60$, and $V = 1/4 + (7/8)/20 + (3/4)/60 = 49/160$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:lower}]
+The upper bound is Theorem~\ref{thm:support}. For the lower bound, set $S_0 = 1$ with strikes $1, \dots, K$. For $1 \le J \le 2K$, let $l = \min(J, K)$, $r = J - l$, $h = 1/(100(K+1)^3)$, and $d = (2K + 5)h < 1/(5K^2)$. Write $B(b)$ for the mean-one law on $\{0, b\}$ with mass $1/b$ at $b$; from any spot $x \le b$, jumping to $b$ with probability $x/b$ and to $0$ otherwise gives a martingale transition to $B(b)$.
+
+Order the observation dates as follows. Start with anchor $P_1 \sim B(1)$ and trigger date $M_1$ supported on $\{1 - h^2, u\}$ with mean $1$, where $u = 1 + h$ if $r > 0$, $u = 2 - h$ if $r = 0$ and $l \ge 2$, and $u = 2$ if $r = 0$ and $l = 1$. If $r \ge 1$, add coupon date $U_1 \sim B(1 + h)$. For each $i = 2, \dots, K$ in order, include trigger date $M_i \sim B(i - h)$ if $i \le l$, anchor $P_i \sim B(i)$, and coupon date $U_i \sim B(i + h)$ if $i \le r$. End with $T \sim B(2K)$. Every binary upper endpoint is nondecreasing across dates, so a valid martingale exists, and early redemption under triggers $S_{M_i} \ge i$ occurs only at $M_1$ with probability $q_0 = h^2/(u - 1 + h^2) \le h$.
+
+The anchors $P_1, \dots, P_K$ force the $K$ levels $1, \dots, K$ (at $P_i$ for $i \ge 2$, $C_{P_i}(i) = 0$ and $C_{P_i}(i-1) = 1/i$ force support $\{0, i\}$), while $C_T(K) = 1/2$ forces a level above $K + 1/4$ and $P_T(1) \ge 1/2$ forces a level below $3/4$. That accounts for $K + 2$ levels.
+
+In the ordinary case ($r = 0$), pay $5/4$ on early redemption and $\min(S_T, 1)$ at maturity. In any calibrated law, $V - 1 + P_T(1) = q/4 + \E[(1 - S_T)^+ \one_A] \in [q/4, 5q/4]$. In the constructing law this is at most $5h/4$, forcing $q \le 5h \le d$ in every calibrated law.
+
+In the mixed case ($r > 0$), use a single capital-protected note paying $1 + c$ on early call, $1 + 2c$ at maturity if live, and $c > 0$ at each $U_i$ while live if $S_{U_i} > i$. Letting $p_i$ be the probability of earning coupon $i$,
 \[
- \boxed{\ D(k)\geq0,\qquad D(k)=0\ \Longrightarrow\
- D'_-(k)\leq0\leq D'_+(k).\ }
+2 + \sum_{i=1}^r \frac{1}{i} - \frac{V - 1}{c} = q + \sum_{i=1}^r \left(\frac{1}{i} - p_i\right).
 \]
-Both derivatives are linear in the recorded masses, since
+Every term on the right is nonnegative because $p_i \le Q(S_{U_i} > i) \le \E[S_{U_i}]/i = 1/i$. In the constructing law, $p_i \ge 1/(i+h) - q_0$, so the sum is at most $(2r + 1)h \le d$. Hence every calibrated law satisfies $q \le d$ and $p_i \ge 1/i - d$. If no level lies in $(i, i + 1/4)$, then $p_i \le 1/(i + 1/4)$, contradicting $1/i - 1/(i + 1/4) \ge 1/(5K^2) > d$. This forces all $r$ right-side levels.
+
+Finally, in both cases, all $l$ left-side levels are forced. At $M_1$, parity gives $P_{M_1}(1) \le h^2$, so $Q(S_{M_1} \le 3/4) \le 4h^2$ while $Q(S_{M_1} \ge 1) \le d$, forcing a level in $(3/4, 1)$. For $2 \le i \le l$, let $g_i(x) = (x - i + 1)^+ - (x - i)^+$. If no level lies in $(i - 1/4, i)$, then $g_i(x) \le \frac{3/4}{i - 1/4} x$ below $i - 1/4$ and $g_i(x) \le 1$ at or above $i$, so $\E[g_i(S_{M_i})] \le \frac{3/4}{i - 1/4} + q$. The observed spread $(1 - h)/(i - h)$ exceeds $\frac{3/4}{i - 1/4}$ by more than $d$, forcing a level in $(i - 1/4, i)$. All $K + 2$ anchor regions and $l + r = J$ open intervals are disjoint, so $m(\mathcal{D}) \ge K + J + 2$.
+\end{proof}
+
+\section{Closure, endpoint attainment, and LP reduction}
+\label{sec:closure}
+
+Drop the implications in Tests A and B temporarily while keeping all linear equalities, weak inequalities, and quote constraints. Call the resulting compact polytope $P_0$. Every omitted condition has the form
 \[
- D'_-(k)=-(\sigma-\rho)([k,\infty)),\quad
- D'_+(k)=-(\sigma-\rho)((k,\infty)).
+f_j(x) = 0 \implies g_j(x) \ge 0, \qquad \text{with } f_j(x) \ge 0 \text{ on } P_0.
 \]
-There is no analogous extra test at zero since the first cell can use zero itself.
 
-\subh{Theorem 1. Simultaneous realization}
-Suppose the initial conditions, quotes and Tests A and B hold. Then a single martingale realizes \emph{every} recorded cell mass, first moment and atom on a common set of at most $3K+2$ spot levels. Conversely, every admissible martingale passes these tests.
+\begin{theorem}[Closure and endpoint attainment]
+\label{thm:closure}
+Initialize $P = P_0$. Whenever an unprocessed implication has $f_j(x) = 0$ for all $x \in P$, add $g_j(x) \ge 0$ to $P$ and mark $j$ processed. Repeat until no unprocessed implication vanishes identically on $P$. If the final polytope $P_*$ is empty, no calibrated martingale exists; otherwise $P_*$ is the exact closure of attainable moment vectors.
+\end{theorem}
 
-\textbf{Necessity.} The interval conditions follow by integrating the strictly positive distances to excluded endpoints on any occupied interval. Convex order gives $D\geq0$ at every strike. A zero at an interior knot is a minimum, which gives the one-sided derivative restrictions. Equal masses give the formulas at atoms by taking the appropriate limits. \hfill$\square$
+\begin{proof}
+Every genuine solution satisfies $f_j(x) = 0 \implies g_j(x) \ge 0$, so by induction no genuine solution is ever removed. At termination, each remaining implication $j$ admits a point $x^{(j)} \in P_*$ with $f_j(x^{(j)}) > 0$. Averaging these finitely many points gives a common witness $w \in P_*$ with $f_j(w) > 0$ for all remaining $j$. For any $x \in P_*$ and $t \in (0, 1]$, the convex combination $(1 - t)x + tw$ lies in $P_*$, satisfies all processed inequalities $g_i \ge 0$, and has $f_j((1 - t)x + tw) \ge t f_j(w) > 0$ for all remaining $j$. By Theorem~\ref{thm:support}, $(1 - t)x + tw$ is attainable; letting $t \downarrow 0$ shows $P_*$ is contained in the closure of attainable vectors. The reverse inclusion holds because $P_*$ is closed.
+\end{proof}
 
-These derivative signs apply to each outgoing contract state separately. A total calendar spread may hide an invalid allocation between paths on which a note is live and paths on which it has already redeemed.
+Maximizing or minimizing a linear objective over $P_*$ gives the sharp supremum and infimum. To test whether an endpoint $v^*$ is attained, intersect $P_0$ with the equality $\text{reward}(x) = v^*$ and rerun the reduction; the endpoint is attained if and only if the reduced face is nonempty. For example, with $S_0 = 1$ and payoff $\one_{\{S_1 < 1\}}$, the supremum is $1$ (approached by support $\{1 - \epsilon, 2\}$ with mass $1/(1 + \epsilon)$ at $1 - \epsilon$), yet the face at value $1$ reduces to empty because exact attainment is impossible.
 
-\newpage
-\head{3\quad Proof of simultaneous realization}
-\textbf{Step 1. Use common interior locations.} Choose $\epsilon>0$ small and $R$ large. Keep all knot atoms unchanged. Replace each occupied interval by its unique two-point distribution with the prescribed mass and mean at the levels
+In practice, one pass of the reduction can be solved with a single homogenized LP: writing $P = \{x \ge 0 : Ax = b, Gx \le h\}$, maximize $\sum_j z_j$ subject to $Ay = tb$, $Gy \le th$, $t \ge 1$, $y \ge 0$, $0 \le z_j \le 1$, and $z_j \le f_j(y)$. Every satisfiable $f_j$ saturates $z_j = 1$, while forced zeros stay at $z_j = 0$. Because floating-point solvers can misclassify tiny positive gaps as zero, boundary cases require rational arithmetic or certified dual bounds.
+
+\section{Pathwise superhedging duality and quote perturbations}
+\label{sec:duality}
+
+Let $U$ be the supremum of $\E[F]$ over calibrated martingales and $U_0$ be the maximum over the raw polytope $P_0$. Consider static positions $w$ in quoted calls plus self-financing dynamic trading in stock and cash at the observation dates, superhedging $F$ on every nonnegative path $(S_1, \dots, S_n)$.
+
+\begin{theorem}[Pathwise superhedging cost]
+\label{thm:duality}
+Assume a nonempty calibrated market. The least pathwise superhedging cost equals $U_0$. If there exists a feasible moment vector with strictly positive interval weights in every cell (including the tail) and strictly positive state-wise call gaps $D(k) > 0$ at every positive knot, then $U = U_0$.
+\end{theorem}
+
+\begin{proof}
+For fixed static call positions $w$ with expiring payoffs $h_i(x)$, set $V_{n+1} = 0$ and define recursively the least concave majorant
 \[
-\begin{array}{ll}
-[0,k_1) & 0,\ k_1-\epsilon,\\
-(a,b)& a+\epsilon,\ b-\epsilon,\\
-(k_K,\infty)&k_K+\epsilon,\ R.
-\end{array}
+V_i(s, \cdot) = \cav_{x \ge 0} \bigl[ f_i(s, x) - h_i(x) + V_{i+1}(T_i(s, x), x) \bigr],
 \]
-For endpoints $u<v$ the two masses are $(vp-m)/(v-u)$ and $(m-up)/(v-u)$. By Test A all conditional means lie between their chosen levels for sufficiently small $\epsilon$ and sufficiently large $R$. There are finitely many such means. One pair $(\epsilon,R)$ works for all of them. A mean of zero in the first cell is allowed. The same locations are used in each state, so summation and routing commute with the construction.
+taking at each knot the maximum of the singleton value and both one-sided limits, and imposing the required tail slope on $(k_K, \infty)$. Because the bracketed function is affine on every open interval between knots, $V_i(s, \cdot)$ is finite and piecewise affine with kinks only at $\{0, k_1, \dots, k_K\}$. Holding reserve $V_i(s, x)$ and any supergradient stock position at date $i - 1$ covers every next spot $S_i \ge 0$. Minimizing $V_1(J_1, s_0) + \sum (a_{ij} w_{ij}^+ - b_{ij} w_{ij}^-)$ is the exact linear-programming dual of maximizing over $P_0$, so strong LP duality gives optimal cost $U_0$. Under a strict witness, mixing as in Theorem~\ref{thm:closure} yields $U = U_0$.
+\end{proof}
 
-\textbf{Step 2. Verify the entire call curves.} Write $\widehat D$ for the call gap after replacement. Its values and one-sided slopes at the positive knots are unchanged. There are no interior support points between a knot and either adjacent new level. Therefore
+\begin{corollary}[Zero-spread perturbation limit]
+\label{cor:perturb}
+Assume every listed incoming state is reachable along a strictly positive history avoiding all knots. Enlarge every quote interval $[b_{ij}, a_{ij}]$ to $[b_{ij} - \delta, a_{ij} + \delta]$ and denote the resulting calibrated upper bound by $U(\delta)$. Then
 \[
- \widehat D(k-\epsilon)=D(k)-\epsilon D'_-(k),\qquad
- \widehat D(k+\epsilon)=D(k)+\epsilon D'_+(k).
+\lim_{\delta \downarrow 0} U(\delta) = U_0(0).
 \]
-At a positive gap take $\epsilon$ small enough to keep both nonnegative. At a zero gap Test B gives the required signs. These are finitely many restrictions. Also $\widehat D(0)=0$ by equal first moments and $\widehat D(R)=0$ by construction. Every gap is linear between successive levels, and zero outside the common range. Thus all required convex orders hold simultaneously on the entire real line.
+\end{corollary}
 
-\textbf{Step 3. Construct a law.} The kernel argument on page 2 now supplies a martingale. It reproduces all recorded expectations. The union contains at most $K$ singleton locations, two points for each of $K$ bounded intervals and two for the tail. This proves the claim. \hfill$\square$
+\begin{proof}
+Mix a calibrated law for $\delta = 0$ with a small weight $\eta < \delta / s_0$ on an independent lognormal martingale. For every $\delta > 0$, the mixture fits the enlarged quotes, places strictly positive mass in every cell of every listed state, and produces strict Jensen call gaps in every outgoing state. Theorem~\ref{thm:duality} gives $U(\delta) = U_0(\delta)$, and compactness of the nested polytopes $P_0(\delta)$ gives $\lim_{\delta \downarrow 0} U_0(\delta) = U_0(0)$.
+\end{proof}
 
-\subh{Why a fixed numerical grid can be misleading}
-If $S_0=1$ and the only payoff is $\one_{\{S_1<1\}}$, the supremum is one, yet equality is impossible. For example, use support $1-\epsilon$ and $2$ with mean one. The probability below one is $1/(1+\epsilon)$. A fixed finite grid cannot deliver the supremum. A limiting calculation that places the first atom at one and still counts it as below one reports a fictitious optimizer.
-
-The support theorem holds for each attainable vector. A sequence approaching an endpoint may need arbitrarily small $\epsilon$ or arbitrarily large $R$. Neither a global cap nor a fictitious probability at infinity is assumed.
-
-\newpage
-\head{4\quad From implications to sharp LP bounds}
-Drop the implications temporarily. Keep all weak inequalities, moment equalities and quotes. Call the resulting polytope $P_0$. It is bounded because total mass is one and the first moment is $s_0$ at every date, including the tail. Write each omitted condition as
+\paragraph{Boundary discontinuity example.}
+Take $S_0 = 1$, exact flat calendar calls $C_1(1) = C_2(1) = 0.10$, and $F = \one_{\{S_1 < 1, S_2 > 1\}}$. Zero calendar spread forces $(S_2 - 1)^+ = 0$ a.s.\ on $\{S_1 < 1\}$, so $U(0) = 0$. Yet on every nonnegative path,
 \[
- f_j(x)=0\quad\Longrightarrow\quad g_j(x)\geq0,
- \qquad f_j(x)\geq0\ \text{on }P_0 .
+F \le S_2 \one_{\{S_1 < 1\}} \le S_1 - (S_1 - 1)^+ + \one_{\{S_1 < 1\}}(S_2 - S_1),
 \]
-For instance, $l=0\Rightarrow r=0$ uses $f=l$ and $g=-r$.
+which costs $0.90$. For small $e > 0$, placing date-1 masses $0.10 - 0.90e$, $0.90$, and $0.90e$ at $0$, $1 - e$, and $1 + 0.10/(0.90e)$, freezing the outer points, and splitting $1 - e$ to $1 + e$ and $0$ gives $C_2(1) = 0.10 + O(e)$ and $Q(F = 1) \to 0.90$, so $U_0(0) = \lim_{\delta \downarrow 0} U(\delta) = 0.90$. Treating a tiny positive calendar spread as exact zero can therefore shift a digital bound from $0.90$ to $0$.
 
-\subh{Theorem 2. Closure and endpoint attainment}
-Start at $P=P_0$. For every unprocessed implication whose antecedent $f_j$ vanishes identically on $P$, add $g_j\geq0$ and mark it processed. Repeat until no such implication remains. An empty polytope rules out a calibrated model. Otherwise the final $P_*$ is exactly the closure of attainable moment vectors.
+\section{Why greedy local-shadow recursion fails}
+\label{sec:shadow}
 
-\textbf{Proof.} No genuine solution is removed. At termination, for each remaining $j$ there is a point of $P_*$ with $f_j>0$. Average these finitely many points to obtain a common witness $w$ with all remaining antecedents strictly positive. If there are no remaining tests take any feasible point. For every $x\in P_*$ and $0<t\leq1$, $(1-t)x+tw$ passes every implication. Apply Theorem 1 and take $t$ to zero. The reverse inclusion follows from closedness. \hfill$\square$
+A natural heuristic for multi-date barrier claims is to assign the least dispersed feasible distribution (the local shadow) to surviving paths at each step. A three-date example shows that no forward choice using only the first two marginals can be universally optimal.
 
-Optimize the linear reward over $P_*$. To decide if the endpoint is attained, start again from $P_0$ with the additional equality that the reward equals the endpoint. The same argument applies. The set of attainable prices is an interval by mixing martingale laws. This distinguishes open endpoints from closed ones.
-
-\subh{Implementation and size}
-Testing each $\max_P f_j$ suffices. Alternatively, write $P=\{x:Ax=b,Gx\leq h,x\geq0\}$ and use the following single LP per pass for the linear $f_j$ above:
+Set $S = 40 + 20X$ with $S_0 = 100$ ($X_0 = 3$), terminating at dates $1$ and $2$ when $S_i \ge 100$ ($X_i \ge 3$). Minimize expected surviving loss $\E[\one_{\{S_1 < 100, S_2 < 100\}} (100 - S_3)^+]$. Let $X_1 \in \{2, 4\}$ equally likely and $X_2$ be uniform on $\{1, 2, 4, 5\}$. Let $(a, b, c, d) \in [0, 1/4]^4$ denote the unconditional masses at $\{1, 2, 4, 5\}$ arriving from $X_1 = 2$. Mass and mean equalities give
 \[
- \max\sum_j z_j,\quad Ay=tb,\ Gy\leq th,\ t\geq1,\ y\geq0,\quad
- 0\leq z_j\leq1,\ z_j\leq f_j(y).
+a + b + c + d = \frac{1}{2}, \qquad a = 2c + 3d, \qquad b = \frac{1}{2} - 3c - 4d.
 \]
-A scaled common witness saturates every possible $z_j$ at one. Forced zeros stay at zero. Each productive pass processes at least one implication. With rational inputs, even separate tests give a polynomial number of rational LPs of polynomial size. The main LP has $(3K+2)D$ coordinates. This counts variables, not runtime. The reference code uses explicit strike rows. Cumulative sums of masses and moments can instead evaluate successive call values and derivatives with linear storage in $KD$ plus quote rows.
+Under Continuation A ($\mu_3 = \mu_2$, so $X_3 = X_2$), expected loss is $20(2a + b) = 20(1/2 + c + 2d)$. Since $b \le 1/4$ forces $3c + 4d \ge 1/4$, the unique minimizer is $(a, b, c, d) = (1/6, 1/4, 1/12, 0)$ with loss $35/3$. This allocation is also the unique local shadow, minimizing both the strike-2 put $a \ge 1/6$ and the strike-4 call $d \ge 0$.
 
-\textbf{Numerical caution.} Tiny genuine gaps can be classified as zero by a floating point optimizer. The boundary procedure is an exact mathematical algorithm. Use rational LP or independently certified faces for difficult boundary data.
-
-\newpage
-\head{5\quad What the unrestricted hedge costs}
-Write $U$ for the supremum over calibrated laws and $U_0$ for the maximum on $P_0$. Assume a nonempty calibrated market. Consider static positions in quoted calls plus self-financing stock and cash trades at the observation dates, with borrowing allowed. Require superhedging of total discounted cash flows on \emph{all} nonnegative paths, including paths ruled out by exact calibration.
-
-\subh{Theorem 3. A pathwise price and a stability result}
-The least pathwise superhedge cost is $U_0$. If one feasible vector has strictly positive interval weights (both in every cell, including the tail) and strictly positive state-wise gaps at every positive knot, then $U=U_0$. Apply the same argument to $-F$ for lower bounds.
-
-\textbf{Proof.} Fix signed static positions $w$ and denote their expiring payoff by $h_i(x)$. Set $V_{n+1}=0$ and compute the least concave majorant in spot,
-\[
- V_i(s,\cdot)=\cav_{x\geq0}
- \left[f_i(s,x)-h_i(x)+V_{i+1}(T_i(s,x),x)\right].
-\]
-At each positive knot take the largest of the value and the two limiting values. On the last ray impose a final slope at least the required growth rate. This produces a finite piecewise affine majorant with bends only at the knots. Indeed, interpolate its values at the knots and zero and extend from the final knot with the required tail slope. Concavity is preserved and all the cell inequalities still hold. Equivalently subtract the tail slope times spot, take prefix maxima of the endpoint requirements and form their upper concave hull.
-
-A reserve $V_i(s,x)$ at the preceding spot $x$ and a stock holding equal to any supergradient there cover every next spot. Conversely an affine one-step wealth line must dominate the displayed requirement. Backward induction gives the cheapest reserve $V_1(J_1,s_0)$ for those positions, even allowing history dependence. Minimize this plus $\sum (a_{ij}w_{ij}^+-b_{ij}w_{ij}^-)$.
-
-This is precisely the LP dual of the raw problem. To see it, use the initial mass and mean multipliers for an affine initial wealth line. For each transition use an affine function minus a nonnegative combination of $(x-k)^+$, i.e. a concave $V_{i+1}$. Its integral against $\rho_{i,r}-\sigma_{i,r}$ is nonnegative by the raw call tests. The dual inequalities require $V_i+h_i\geq f_i+V_{i+1}$ in each cell, with the initial line in place of $V_1$. The columns are the actual singleton, the two affine endpoint values in bounded cells, and the endpoint and slope on the tail. Thus finite LP duality gives $U_0$. The strict witness gives equality to $U$ by mixing as in Theorem 2. \hfill$\square$
-
-This provides an exact backward recursion for any given book of static options. Selecting the book still requires optimization. The slopes use the outgoing state, including after the note has redeemed.
-
-\newpage
-\head{6\quad When an arbitrarily small spread matters}
-Assume each listed incoming state can be reached along some strictly positive history avoiding all knots. Use only call quote constraints in addition to the setup. Enlarge each quote interval by $\delta$ on both sides. Denote the resulting upper valuation by $U(\delta)$.
-
-\subh{Corollary. The value stable under quote perturbations}
-\[
- \boxed{\lim_{\delta\downarrow0} U(\delta)=U_0(0).}
-\]
-Take a calibrated model for the original quotes and mix it with a small weight on a martingale with independent mean-one lognormal multipliers. For every $\delta>0$ the mixture fits the enlarged quotes and gives positive weight in every interval of every listed state. Conditional on any positive spot, the diffuse component crosses each positive strike with positive probability in both directions relative to that strike. Strict Jensen gaps for calls follow in every outgoing state of positive diffuse mass. Theorem 3 gives $U(\delta)=U_0(\delta)$. Compactness of the moment polytopes and their nesting yield the limit. This reasoning also works at zero spread when exact quotes already admit such a witness.
-
-\subh{A digital worth zero with a pathwise cost of 0.90}
-Let $S_0=1$ and $C_1(1)=C_2(1)=0.10$. Consider
-\[
- F=\one_{\{S_1<1,\ S_2>1\}} .
-\]
-The conditional Jensen gap for the strike-one call is nonnegative and has mean zero. On $\{S_1<1\}$ this forces $(S_2-1)^+=0$ almost surely. Thus $U=0$. The upper pathwise hedge follows from
-\[
- F\leq S_2\one_{\{S_1<1\}}
- \leq S_1-(S_1-1)^+ + \one_{\{S_1<1\}}(S_2-S_1).
-\]
-The cost is 0.90. To prove optimality, for small $e>0$ put the following masses at date 1:
-\[
-\begin{array}{c|ccc}
-x&0&1-e&1+0.10/(0.90e)\\ \hline
-Q(S_1=x)&0.10-0.90e&0.90&0.90e
-\end{array}
-\]
-The mean is one and the call costs 0.10. Freeze the outer two points. From $1-e$ move to $1+e$ with probability $(1-e)/(1+e)$ and otherwise to zero. This is a martingale. The second call costs $0.10+0.90e(1-e)/(1+e)$ and $Q(F=1)$ tends to 0.90. Apply the corollary. The example also works using states that record which side of one was observed.
-
-This is a boundary phenomenon involving strict crossing. A tiny uncertainty in an exact equality reopens a large set of laws. Treating a small positive calendar spread as exactly zero can therefore have a first-order effect on a digital valuation.
-
-\newpage
-\head{7\quad Why the local shadow recursion fails}
-A tempting approach is to allocate the least dispersed feasible distribution to the surviving paths at each date. The following counterexample rules out any universally optimal forward choice using only the first two marginals and the payoff.
-
-Take $S=40+20X$, $S_0=100$ and three dates. At dates 1 and 2 terminate when $S_i\geq100$. Minimize the expected surviving loss
-\[
- \one_{\{S_1<100,S_2<100\}}(100-S_3)^+.
-\]
-At date 1, $X$ is equally likely to be 2 or 4. At date 2 its law is uniform on $1,2,4,5$. Let $(a,b,c,d)$ be the unconditional masses at these four points arriving from $X_1=2$. Each lies in $[0,1/4]$. The mass and mean restrictions give
-\[
- a+b+c+d=1/2,\qquad a=2c+3d,\qquad b=1/2-3c-4d .
-\]
-The remaining masses have the correct mean for $X_1=4$, so these conditions suffice.
-
-\subh{Continuation A. The final distribution is unchanged}
-If $\mu_3=\mu_2$, the martingale has zero expected squared increment and $X_3=X_2$. Loss is $20(2a+b)=20(1/2+c+2d)$. The constraint $b\leq1/4$ gives $3c+4d\geq1/4$. The unique minimizer is $c=1/12,d=0$. This is also the local shadow. It minimizes the date 2 put at strike 2 because $a=2c+3d\geq1/6$, and at strike 4 because the call there costs $d$. These knots and the outer endpoints suffice for convex order.
-
-\subh{Continuation B. The final distribution widens}
-Let $X_3$ be 0 or 6 with equal probabilities. Every past history has conditional probability $(6-X_2)/6$ of zero. Expected loss is $10(5a+4b)=10(2-2c-d)$. Since $a=2c+3d\leq1/4$, the unique optimum is $c=1/8,d=0$.
+Under Continuation B ($X_3 \in \{0, 6\}$ equally likely), conditional probability of $X_3 = 0$ is $(6 - X_2)/6$, so expected loss is $10(5a + 4b) = 10(2 - 2c - d)$. Since $a = 2c + 3d \le 1/4$, the unique minimizer is $(1/4, 1/8, 1/8, 0)$ with loss $35/2$.
 
 \begin{center}
 \begin{tabular}{@{}lccccrr@{}}
 \toprule
-Allocation & $a$ & $b$ & $c$ & $d$ & Loss A & Loss B\\
+Allocation & $a$ & $b$ & $c$ & $d$ & Loss A & Loss B \\
 \midrule
-Local shadow & $1/6$ & $1/4$ & $1/12$ & 0 & $35/3$ & $55/3$\\
-Optimum for B & $1/4$ & $1/8$ & $1/8$ & 0 & $25/2$ & $35/2$\\
+Local shadow & $1/6$ & $1/4$ & $1/12$ & $0$ & $35/3$ & $55/3$ \\
+Optimum for B & $1/4$ & $1/8$ & $1/8$ & $0$ & $25/2$ & $35/2$ \\
 \bottomrule
 \end{tabular}
 \end{center}
-In B the local shadow leaves too many paths exposed to the final crash. Its expected loss exceeds the sharp minimum by $5/6$ per 100. The contract and all information through date 2 are identical. The result leaves open recursions that use later surfaces or optimize over a richer state.
+In Continuation B, the local shadow exceeds the sharp minimum by $5/6$ per $100$ even though all information through date $2$ is identical.
 
-\newpage
-\head{8\quad A three-year pricing experiment}
-Normalize $S_0=1$ with zero rates and dividends. Observe quarterly. A live note pays $c$ per unit principal when $S_i\geq0.75$. Missed coupons expire. At dates 4 through 11 the note redeems at par after that coupon if $S_i\geq1$. At date 12 it pays principal if $S_{12}\geq0.60$, and $S_{12}$ otherwise, plus any final coupon. Ignore issuer credit, trading costs in the stock, collateral constraints and fees. Early principal can be carried at zero interest.
+\section{Three-year autocall experiment and rational certificate}
+\label{sec:experiment}
 
-Let $N$ count qualifying coupons and $L=\one_{\{\mathrm{live\ at\ }12,S_{12}<0.60\}}(1-S_{12})$. The claim is $1+cN-L$. For a given law the par coupon is $\E L/\E N$. Since the first date call at one is positive and the upper tail is constrained by a higher strike, a positive call spread gives a uniform positive lower bound on $\E N$ here. Use the spread between strikes 1 and 1.10. Divide every moment and right hand side by $\E N$, set the rescaled coupon count to one and optimize the rescaled loss. This linear fractional transformation gives both sharp coupon endpoints.
+Normalize $S_0 = 1$ with zero rates and dividends, quarterly observations ($n = 12$), and no credit or trading frictions. While live, the note pays coupon $c$ if $S_i \ge 0.75$ (memoryless), redeems at par on dates $4$ through $11$ if $S_i \ge 1$, and at date $12$ suffers loss $L = \one_{\{\text{live at } 12, S_{12} < 0.60\}} (1 - S_{12})$. With $N$ counting paid coupons, the payoff is $1 + cN - L$, and the par coupon is $\E[L]/\E[N]$. Because the date-1 call spread between strikes $1$ and $1.10$ bounds $\E[N]$ uniformly away from zero, the Charnes-Cooper transformation gives sharp linear-program bounds on the par coupon directly.
 
-\subh{Synthetic quotes and results}
-At each date use Black--Scholes calls with volatility 20 percent, maturity $i/4$, and strike ratios 0.60 to 1.40 inclusive, dropping strikes below 0.70 in quarter 1. Add and subtract half-spread $h$, flooring bids at zero. The model generates input numbers only. The generating law provides the strict witness. The 5-point grid uses 202 calls, 17 positive knots, 20 date-state pairs and 1,060 moment variables. All prices below are numerical. The coupon column is per quarter in percent of principal.
-\begin{center}
+Synthetic quotes are generated from Black-Scholes with $20\%$ annual volatility on strikes $0.60$ to $1.40$ (dropping strikes below $0.70$ in quarter $1$), adding and subtracting half-spread $h$ with bids floored at zero. Table~\ref{tab:experiment} reports the numerical bounds.
+
+\begin{table}[t]
+\centering
 \begin{tabular}{@{}rrcrr@{}}
 \toprule
-Spacing per 100 & $10^4 h$ & Par coupon range (\%) & Low at $c=.014$ & High\\
+Strike step & $10^4 h$ & Par coupon range (\%) & Low value at $c = 0.014$ & High value \\
 \midrule
-10 & 0 & $[0.00523,1.63365]$ & 99.06082 & 111.60594\\
-5 & 0 & $[0.00587,1.25370]$ & 100.65004 & 110.33026\\
-5 & 1 & $[0.00359,1.30307]$ & 100.42551 & 110.45277\\
-5 & 5 & $[0,1.50071]$ & 99.57585 & 110.88665\\
-2 & 0 & $[0.00605,1.08657]$ & 101.44964 & 110.03184\\
+10 & 0 & $[0.00523, 1.63365]$ & $99.06082$ & $111.60594$ \\
+5 & 0 & $[0.00587, 1.25370]$ & $100.65004$ & $110.33026$ \\
+5 & 1 & $[0.00359, 1.30307]$ & $100.42551$ & $110.45277$ \\
+5 & 5 & $[0.00000, 1.50071]$ & $99.57585$ & $110.88665$ \\
+2 & 0 & $[0.00605, 1.08657]$ & $101.44964$ & $110.03184$ \\
 \bottomrule
 \end{tabular}
-\end{center}
-The interval can remain wide while still answering a binary question. With a one-basis-point half-spread no calibrated law prices the specified note at par. With a five-basis-point half-spread some do. The coupon endpoints are ratios under a common law for numerator and denominator. Dividing independent extrema could overstate the interval.
+\caption{Sharp numerical LP bounds for the three-year quarterly autocall per $100$ principal.}
+\label{tab:experiment}
+\end{table}
 
-\textbf{Interpretation.} The synthetic comparison is in a credit-free market. A positive issuer spread, dividends, a nonzero financing rate or execution costs can change this conclusion. The large final call positions on page 10 are particularly sensitive to liquidity.
+At $5$-point strike spacing and $1$ bp half-spread, a $1.4\%$ quarterly coupon prices strictly above par in every calibrated model. At $5$ bp half-spread, par lies inside the interval, largely because bounding the $0.40$ terminal discontinuity at strike $0.60$ requires a large call spread at maturity.
 
-\newpage
-\head{9\quad A certificate independent of the optimizer}
-For the one-basis-point case, hedge $L-0.014N$. The table gives net long calls per unit principal. Strike ratios have been multiplied by 100. Add positions in overlapping rows. All other static positions are zero.
-
-\begin{center}
-\begin{tabular}{@{}lll@{}}
-\toprule
-Quarter(s) & Strike(s) & Units in order\\
-\midrule
-1 & 80 & $7/25$\\
-2 through 9 & 75, 80 & $-7/25,\ 7/25$\\
-4 & 95, 100 & $119/225,\ -7/9$\\
-5 & 90, 95, 100, 105 & $7/450,\ 56/225,\ -112/225,\ 56/225$\\
-6 & 85 & $7/75$\\
-7 and 8 & 80 & $7/100$ extra\\
-12 & 60, 65 & $-7,\ 8$\\
-\bottomrule
-\end{tabular}
-\end{center}
-The terminal spread targets the jump at 60. Other maturities help pay for the hedge with cash flows available when coupons are earned. The dynamic strategy still matters.
-
-\subh{Exact arithmetic}
-Take the rational bids and asks in \texttt{static.csv} as the inputs. The code rounds synthetic floating point bids down and asks up on a $10^{-10}$ mesh. Static cost is $7396300831/112500000000$. The initial dynamic reserve is $-7/100$. The resulting superhedge of $L-0.014N$ costs less than zero. Subtract its cost from one and multiply by 100:
+\paragraph{Exact rational lower certificate.}
+Rounding the $1$ bp synthetic bids down and asks up on a $10^{-10}$ mesh and re-solving the backward concave envelopes in exact rational arithmetic produces a 26-position static call book (including $-7$ calls at strike $60$ and $+8$ calls at strike $65$ in quarter $12$) with static cost $7396300831 / 112500000000$ and initial dynamic reserve $-7/100$. Subtracting total hedge cost from $1$ gives the exact lower bound per $100$:
 \[
- 100\left(1-\frac{7396300831}{112500000000}+\frac{7}{100}\right)
- =\frac{112978699169}{1125000000}>100.42551.
+100 \left(1 - \frac{7396300831}{112500000000} + \frac{7}{100}\right) = \frac{112978699169}{1125000000} \approx 100.42551037.
 \]
-Equivalently, buying the note at 100 and adding the superhedge locks in at least 100 in cumulative cash flows for an initial outlay below 100, under the stated idealizations. This is a hypothetical comparison.
+Independent checkers in both standard-library Python and Lean~4 verify continuity, concavity, and all $1{,}080$ pathwise cash-flow inequalities in exact rational arithmetic without calling any optimizer.
 
-\subh{How to check the trading rule}
-The row $(i,s,x,v,d)$ in \texttt{dynamic.csv} gives the reserve function $V_i(s,x)=v$ and its right slope $d$. Use this row from the preceding date when the known incoming state is $s$ and preceding spot lies from $x$ up to the next endpoint. Hold $d$ shares until $i$ and finance the remainder in cash. For date 1 use spot one. After observation, update the state and repeat. Continue hedging even after redemption.
+\section{Related work and replication}
+\label{sec:refs}
 
-The standalone checker verifies concavity, continuity and 1,080 cash-flow comparisons, including actual knots, limiting values and tail slopes. Affinity extends them to every nonnegative price. This proves a one-sided bound independently of numerical optimality. The other numerical endpoints do not have separate exact certificates here.
+Proposition~\ref{prop:strassen} builds on Strassen (1965) and the state-augmentation formulations of Neuberger and Hodges (1998), Kahal\'e (2017), and Engstr\"om, K\"allblad, and Karlsson (2024). Finite-strike consistency and common-support constructions relate to Davis and Hobson (2007), Bertsimas and Bushueva (2006), Beiglb\"ock and Nutz (2014), Cox and Ob\l\'oj (2011), and Guo and Ob\l\'oj (2019). Recent LP and martingale optimal transport bounds for multi-asset autocalls are studied by Che, Lim, and Sun (2026) and Che, Das, Lim, and Sun (2026). The implication reduction in Section~\ref{sec:closure} belongs to the Horn-disjunctive linear feasibility class of Jonsson and B\"ackstr\"om (1996) and Bodirsky, Jonsson, and von Oertzen (2012).
 
-\newpage
-\head{10\quad Prior work, limitations and replication}
-\subh{Where the result sits}
-\textbf{Foundations.} Strassen (1965), \emph{The existence of probability measures with given marginals}, supplies the convex-order existence theorem. \refp{https://warwick.ac.uk/fac/sci/statistics/staff/academic-research/hobson/publications/range.pdf}{Davis and Hobson, The Range of Traded Option Prices}, treat the consistency of finite option prices and the distinction between types of arbitrage. \refp{https://arxiv.org/abs/math/0612075}{Bertsimas and Bushueva, Option Pricing without Price Dynamics}, derive bounds for continuous piecewise linear option payoffs. \refp{https://wrap.warwick.ac.uk/id/eprint/163634/1/WRAP-potential-shadow-measure-22.pdf}{Beiglbock, Hobson and Norgilas, The potential of the shadow measure}, develop the shadow machinery.
+All numerical experiments, the exact rational verification of the six-level example and 420 $(K, J)$ constructions, the 1,080-test hedge certificate, and the Lean~4 formalization of Theorems~\ref{thm:support}--\ref{thm:duality}, Section~\ref{sec:shadow}, and the rational verifier are included in the companion repository.
 
-\textbf{Path dependence and duality.} \refp{https://warwick.ac.uk/fac/soc/wbs/subjects/finance/research/wpaperseries/1998/98-94.pdf}{Neuberger and Hodges, Rational Bounds on the Prices of Exotic Options}, use LP duality and study barrier claims. \refp{https://doi.org/10.1016/j.spa.2018.03.019}{Forde (2018)} studies pathwise hedging of time-dependent barriers. \refp{https://wrap.warwick.ac.uk/id/eprint/81034/1/WRAP_voba160707\%20\%2528002\%2529.pdf}{Hobson and Neuberger} analyze robust American exercise. \refp{https://arxiv.org/abs/1710.07911}{Guo and Obloj} study discretization of general martingale transport problems. \refp{https://www.math.columbia.edu/~mnutz/docs/BAMOT.pdf}{Liang, Nutz, Sheng and Tissot-Daguette} develop bid--ask martingale transport.
-
-\textbf{Autocalls.} \refp{https://arxiv.org/abs/2602.02996}{Che, Lim and Sun (2026)} and \refp{https://arxiv.org/abs/2612.02887}{Che, Das, Lim and Sun (2026)} include numerical multi-asset autocall applications. Their multi-asset setting is more general in that dimension. These works preclude broad claims of priority for LP bounds or hedge certificates for autocalls.
-
-The precise candidate contribution is the simultaneous common-support theorem for a one-dimensional martingale and finitely many state transitions, together with the finite contact and closure tests. The search did not establish a priority claim. The result does not cover worst-of baskets, continuous monitoring, stochastic rates or arbitrary path statistics. A product automaton can track several contracts, at a cost in states.
-
-\subh{Replication}
-Run \texttt{python verify.py} beside the two supplied CSVs for the exact check. Run \texttt{python autocall.py} with Python 3.10 or later, NumPy and SciPy to repeat the experiments and regenerate both CSVs. Different LP solvers can select different optimal portfolios. Preserve the supplied files to verify this specific book.
-
-The code compares both endpoints in five three-date markets against a separate LP on $7^3=343$ paths. Calls at the support and at intervening midpoints force the discrete marginals by convexity. All ten comparisons passed at absolute tolerance $10^{-7}$. Other tests cover a pinned trigger, nonattainment, the strict crossing example and the reversal on page 8. These are regression tests, not substitutes for the proofs.
 \end{document}

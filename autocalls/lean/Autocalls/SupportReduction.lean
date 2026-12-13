@@ -212,4 +212,62 @@ theorem buildSupportPoints_length (knots : List Rat) (ε R : Rat) :
     simp [List.flatMap_cons] at ih ⊢
     omega
 
+/-- A positive knot together with flags indicating whether its left or right
+    side has a contractual discontinuity (in cash flow or state update). -/
+structure FlaggedKnot where
+  k : Rat
+  flagLeft : Bool
+  flagRight : Bool
+
+/-- Count total flagged discontinuity sides `J` across all knots (`0 ≤ J ≤ 2K`). -/
+def flagCount (knots : List FlaggedKnot) : Nat :=
+  knots.foldl (fun acc fk => acc + (if fk.flagLeft then 1 else 0) + (if fk.flagRight then 1 else 0)) 0
+
+/-- Jump-sensitive common support grid: `0`, each knot `k` with `k - ε` only on
+    flagged left sides and `k + ε` only on flagged right sides, and `R`. -/
+def buildFlaggedSupport (knots : List FlaggedKnot) (ε R : Rat) : List Rat :=
+  let inner := knots.flatMap fun fk =>
+    (if fk.flagLeft then [fk.k - ε] else []) ++
+    [fk.k] ++
+    (if fk.flagRight then [fk.k + ε] else [])
+  0 :: inner ++ [R]
+
+private theorem flagCount_aux (knots : List FlaggedKnot) (acc : Nat) :
+    knots.foldl (fun a fk => a + (if fk.flagLeft then 1 else 0) + (if fk.flagRight then 1 else 0)) acc
+      = acc + flagCount knots := by
+  unfold flagCount
+  induction knots generalizing acc with
+  | nil => simp
+  | cons fk ks ih =>
+    simp only [List.foldl_cons]
+    rw [ih, ih (0 + _ + _)]
+    omega
+
+private theorem flagCount_cons (fk : FlaggedKnot) (ks : List FlaggedKnot) :
+    flagCount (fk :: ks) =
+      (if fk.flagLeft then 1 else 0) + (if fk.flagRight then 1 else 0) + flagCount ks := by
+  unfold flagCount
+  simp only [List.foldl_cons, Nat.zero_add]
+  rw [flagCount_aux]
+  rfl
+
+theorem flagCount_le_two_mul (knots : List FlaggedKnot) :
+    flagCount knots ≤ 2 * knots.length := by
+  induction knots with
+  | nil => simp [flagCount]
+  | cons fk ks ih =>
+    rw [flagCount_cons]
+    cases fk.flagLeft <;> cases fk.flagRight <;> simp at ih ⊢ <;> omega
+
+/-- Sharp support-point count: `K + J + 2` common levels suffice. -/
+theorem buildFlaggedSupport_length (knots : List FlaggedKnot) (ε R : Rat) :
+    (buildFlaggedSupport knots ε R).length = knots.length + flagCount knots + 2 := by
+  unfold buildFlaggedSupport
+  induction knots with
+  | nil => simp [flagCount]
+  | cons fk ks ih =>
+    rw [flagCount_cons]
+    simp only [List.flatMap_cons, List.length_cons, List.length_append] at ih ⊢
+    cases fk.flagLeft <;> cases fk.flagRight <;> simp at ih ⊢ <;> omega
+
 end Autocalls

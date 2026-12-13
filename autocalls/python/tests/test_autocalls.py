@@ -13,6 +13,7 @@ import numpy as np
 from autocalls_bounds.certificate import build_rational_certificate, verify_certificate
 from autocalls_bounds.contracts import build_memory_autocall, build_memoryless_autocall
 from autocalls_bounds.market import CallQuote, Market, forward_normalize_quotes, solve_lp
+from autocalls_bounds.single_autocall import verify_all_constructions, verify_six_level_example
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 TOL = 1.0e-7
@@ -164,6 +165,14 @@ class TestBoundaryAndStructure(unittest.TestCase):
             [0.99, 0.98, 0.97, 0.96],
         )
         self.assertEqual(k_carry, 4)
+
+    def test_single_autocall_six_level_and_general_family(self) -> None:
+        ex = verify_six_level_example()
+        self.assertEqual(ex.note_price, Q(49, 160))
+        self.assertEqual(ex.call_prob_cap, Q(9, 40))
+        self.assertEqual(ex.support, (Q(0), Q(37, 38), Q(1), Q(3, 2), Q(2), Q(4)))
+        cases = verify_all_constructions(max_k=20)
+        self.assertEqual(cases, 420)
 
 
 if __name__ == "__main__":
