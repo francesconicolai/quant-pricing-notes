@@ -4,10 +4,10 @@ Some research notes, Python implementations, and Lean 4 formalizations for prici
 
 Each product lives in its own top-level subdirectory with a consistent layout:
 
-- `paper/` contains the LaTeX source and compiled PDF.
-- `data/` contains synthetic or reference inputs and exact rational hedge certificates.
-- `python/` contains a typed, tested Python package for numerical bounds and certificate verification.
-- `lean/` contains Lean 4 proofs of the core theorems and an executable rational certificate verifier.
+- `paper/` LaTeX source and compiled PDF.
+- `data/` synthetic or reference inputs and exact rational hedge .
+- `python/` Python package for numerical bounds and certificate verification.
+- `lean/` Lean 4 proofs of the core theorems and an executable rational certificate verifier.
 
 ## Products
 
