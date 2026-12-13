@@ -1,0 +1,10 @@
+name = "autocalls"
+version = "0.1.0"
+defaultTargets = ["Autocalls", "verify-cert"]
+
+[[lean_lib]]
+name = "Autocalls"
+
+[[lean_exe]]
+name = "verify-cert"
+root = "Main"

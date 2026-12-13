@@ -1,0 +1,15 @@
+Local reversal verified.
+Pinned trigger: raw 1, corrected 0; rounds 2
+Open endpoint: sup 1, unattained.
+Flat calendar: raw 0.9 corrected 0.
+Ten comparisons against 343-path LP passed.
+step, halfspread, variables, low coupon %, high coupon %, low/high value per 100
+10 0.0 640 0.00523 1.633652 99.060821 111.605937
+5 0.0 1060 0.005873 1.253698 100.650042 110.330257
+5 0.0001 1060 0.003587 1.303071 100.42551 110.452773
+Support check passed, rounds 1
+5 0.0005 1060 0.0 1.50071 99.575851 110.88665
+2 0.0 2560 0.006047 1.086572 101.449639 110.031844
+Exact subhedge per 100: 112978699169/1125000000 = 100.42551037244445
+Static cost 7396300831/112500000000 reserve -7/100 cash-flow tests 1080
+Pathwise lower certificate per 100 112978699169/1125000000 100.42551037244445

@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "autocalls-bounds"
+version = "0.1.0"
+description = "Sharp model-free bounds and exact rational hedge certificates for autocalls from finitely many option quotes"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+solver = ["numpy>=1.26", "scipy>=1.12"]
+
+[project.scripts]
+autocalls-bounds = "autocalls_bounds.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["autocalls_bounds*"]
