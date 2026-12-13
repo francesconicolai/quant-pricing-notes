@@ -1,0 +1,13 @@
+coarse midcurve low {'highs-ipm': 4.336808689942018e-15, 'highs-ds': 0.0}
+coarse midcurve high {'highs-ipm': 62.299034588143314, 'highs-ds': 62.299034588143456}
+coarse bermudan low {'highs-ipm': 4.735587141160675, 'highs-ds': 4.735587141160466}
+coarse bermudan high {'highs-ipm': 147.0438970485257, 'highs-ds': 147.04389704852582}
+mid midcurve low {'highs-ipm': 5.887007193550818, 'highs-ds': 5.88700719355078}
+mid midcurve high {'highs-ipm': 23.737245814084783, 'highs-ds': 23.73724581408451}
+mid bermudan low {'highs-ipm': 52.32515717247674, 'highs-ds': 52.32515717247719}
+mid bermudan high {'highs-ipm': 70.17539579301081, 'highs-ds': 70.17539579301054}
+wide midcurve low {'highs-ipm': 4.887007193550806, 'highs-ds': 4.887007193550732}
+wide midcurve high {'highs-ipm': 24.23724581408463, 'highs-ds': 24.237245814084485}
+wide bermudan low {'highs-ipm': 51.82515717247693, 'highs-ds': 51.825157172476914}
+wide bermudan high {'highs-ipm': 71.17539579301081, 'highs-ds': 71.17539579301084}
+Max absolute difference in premium bp 4.476419235288631e-13

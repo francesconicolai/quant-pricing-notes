@@ -1,0 +1,19 @@
+Two-option same-expiry credit (bp) 3.50208
+All threshold events checked exactly. Floor and quote (bp) 19.6 9.8
+Five-leg credit before and after half-spreads (bp) 7.471408078957898 4.966538415803435
+Generator in premium bp {'midcurve': 9.159127318416633, 'bermudan': 59.35081054629144}
+mid_midcurve_low 5.8870071936 bp 20 parents, exact equality
+mid_midcurve_high 23.7372458141 bp 19 parents, exact equality
+mid_bermudan_low 52.3251571725 bp 18 parents, exact equality
+mid_bermudan_high 70.1753957930 bp 21 parents, exact equality
+wide_midcurve_low 4.8870071936 bp 16 parents, exact equality
+wide_midcurve_high 24.2372458141 bp 23 parents, exact equality
+wide_bermudan_low 51.8251571725 bp 17 parents, exact equality
+wide_bermudan_high 71.1753957930 bp 16 parents, exact equality
+coarse_midcurve_low 0.0000000000 bp 10 parents, exact equality
+coarse_midcurve_high 62.2990345881 bp 15 parents, exact equality
+Exact option weights in curve/S/L/F order {16: '712535/695042', 19: '81647121613025/428715493323579'}
+coarse_bermudan_low 4.7355871412 bp 8 parents, exact equality
+Exact option weights in curve/S/L/F order {13: '5310450712519/10759490037557', 15: '3412172471400/10759490037557', 16: '4268265482357/21518980075114', 18: '1/2', 19: '1/2'}
+coarse_bermudan_high 147.0438970485 bp 10 parents, exact equality
+All exact checks passed.

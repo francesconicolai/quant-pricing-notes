@@ -1,0 +1,71 @@
+Later observed 9.800000, sharp floor 19.600000 bp.
+25 bp strike spacing, best five-leg credit 7.471408079 bp
+50 bp strike spacing, best five-leg credit 1.371776103 bp
+100 bp strike spacing, best five-leg credit 0.000000000 bp
+All three assigned coupon cases pass exact rational checks.
+{
+  "five_leg": {
+    "credit_bp": 4.96653841580423,
+    "positive": true,
+    "ticket": [
+      {
+        "row": 0,
+        "leg": "S",
+        "side": "P",
+        "strike": 0.0425,
+        "units": 1.0,
+        "exact_units": "1",
+        "price_bp": 47.599999999999945
+      },
+      {
+        "row": 1,
+        "leg": "L",
+        "side": "P",
+        "strike": 0.0425,
+        "units": -1.0,
+        "exact_units": "-1",
+        "price_bp": 54.583840000000514
+      },
+      {
+        "row": 2,
+        "leg": "S",
+        "side": "R",
+        "strike": 0.0325,
+        "units": -1.004920049200492,
+        "exact_units": "-817/813",
+        "price_bp": 27.160000000000103
+      },
+      {
+        "row": 3,
+        "leg": "L",
+        "side": "R",
+        "strike": 0.0375,
+        "units": 1.0048192771084337,
+        "exact_units": "417/415",
+        "price_bp": 20.72719999999986
+      },
+      {
+        "row": 4,
+        "leg": "F",
+        "side": "P",
+        "strike": 0.0425,
+        "units": 1.0,
+        "exact_units": "1",
+        "price_bp": 8.483840000000018
+      }
+    ]
+  },
+  "feasible": false
+}
+Independent midcurve LP lower bound 19.60000000 bp.
+9 quotes, half-spread 0, source values {"european_L": 52.32515717247674, "european_F": 23.73724581408462, "midcurve": 9.159127318416477, "bermudan": 59.35081054629132}
+  midcurve: [0.00000000, 62.29903459] bp
+  bermudan: [4.73558714, 147.04389705] bp
+15 quotes, half-spread 0, source values {"european_L": 52.32515717247674, "european_F": 23.73724581408462, "midcurve": 9.159127318416477, "bermudan": 59.35081054629132}
+  midcurve: [5.88700719, 23.73724581] bp
+  bermudan: [52.32515717, 70.17539579] bp
+15 quotes, half-spread 0.5, source values {"european_L": 52.32515717247674, "european_F": 23.73724581408462, "midcurve": 9.159127318416477, "bermudan": 59.35081054629132}
+  midcurve: [4.88700719, 24.23724581] bp
+  bermudan: [51.82515717, 71.17539579] bp
+32 independent comparisons. Maximum floor error 1.31e-10 bp.
+All checks passed.

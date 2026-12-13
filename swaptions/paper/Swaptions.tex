@@ -1,0 +1,271 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cx}{\preceq_{\mathrm{cx}}}
+\newcommand{\cf}{\mathcal{F}}
+
+\title{When Three Swaption Smiles Cannot Coexist}
+\author{}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In a frictionless single-curve market with matched physical swaptions and no payment delay, two complete early smiles (a short-tenor option $S$ and a long-tenor option $L$ sharing the first expiry) imply a sharp lower bound at every strike of the later forward-starting smile $F$. A single comonotonic coupling under a common tradable numeraire attains every strike minimum simultaneously, and a later smile that clears every floor and satisfies its marginal conditions embeds in a positive-bond term structure model. Expressing the floor directly in premiums yields a positive-variation test and a semi-static hedge using two disjoint intervals of early strikes. We construct an explicit three-point market that passes every single-threshold and same-strike triangle inequality yet yields a $9.80$ bp violation (and a five-option $4.97$ bp net credit on a $25$ bp strike grid after $0.50$ bp half-spreads), give a separate two-option same-expiry static violation, extend the criterion to any strip of one- and two-coupon smiles, and formulate a state-price linear program for sharp midcurve and two-exercise Bermudan bounds with exact rational certificates.
+\end{abstract}
+
+\section{Setup and the common numeraire}
+\label{sec:setup}
+
+Fix dates $0 < T_0 < T_1 < T_2$ with initial zero-coupon bond prices $p_i = P(0, T_i) > 0$ and fixed-leg accruals $\alpha, \beta > 0$. Assume a single curve, physical exercise at swap start, aligned payment dates, no payment lag, and frictionless bond trading at exercise. At $T_0$ write $P = P(T_0, T_1)$ and $Q = P(T_0, T_2)$; at $T_1$ write $V = P(T_1, T_2)$. All three bond prices are strictly positive.
+
+Floating legs telescope, so the exercise values of the three payer swaptions are:
+\begin{center}
+\begin{tabular}{@{}ccll@{}}
+\toprule
+Option & Exercise & Swap period & Payer exercise value \\
+\midrule
+$S$ & $T_0$ & $[T_0, T_1]$ & $[1 - (1 + \alpha x) P]^+$ \\
+$L$ & $T_0$ & $[T_0, T_2]$ & $[1 - \alpha y P - (1 + \beta y) Q]^+$ \\
+$F$ & $T_1$ & $[T_1, T_2]$ & $[1 - (1 + \beta z) V]^+$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Receivers reverse the sign inside the positive part. Write $C_S(x)$, $C_L(y)$, and $C_F(z)$ for today's payer premiums (all numerical values below are in premium basis points per unit notional, where $1\text{ bp} = 10^{-4}$).
+
+Set $c = \alpha / \beta$. A portfolio paying $1$ at $T_0$ and $c$ at $T_1$ has price $n = p_0 + c p_1$ today and value $N = 1 + c P$ just before $T_0$. Define
+\[
+X = \frac{P}{N}, \qquad Y = \frac{Q + c P}{N}, \qquad a = 1 + \beta z > 0, \qquad k = c + \frac{1}{a}.
+\]
+Under the $N$-numeraire measure $\Q_N$ up to $T_0$, a $T_0$-claim $G$ has present value $n \E_N[G / N]$. Direct substitution converts all three payer premiums into put transforms:
+\begin{align*}
+C_S(x) &= n \E_N\bigl[(1 - (1 + c + \alpha x) X)^+\bigr], \\
+C_L(y) &= n \E_N\bigl[(1 - (1 + \beta y) Y)^+\bigr], \\
+C_F(z) &= p_1 \E_1\bigl[(1 - a V)^+\bigr],
+\end{align*}
+where $\E_1$ denotes expectation under the $T_1$-forward measure. Varying the coefficients over $(0, \infty)$ identifies the full marginal laws of $X$ and $Y$ under $\Q_N$ and of $V$ under $\Q_1$.
+
+\paragraph{Marginal conditions.}
+The three smiles must correspond to probability laws with $0 < X < 1/c$, $Y > 0$, and $V > 0$ almost surely, satisfying
+\begin{equation}
+\label{eq:marginals}
+\E_N[X] = \frac{p_1}{n}, \qquad \E_N[Y] = \frac{p_2 + c p_1}{n}, \qquad \E_1[V] = \frac{p_2}{p_1},
+\end{equation}
+together with put-call parity for receivers and the implied affine prices for nonpositive coefficients.
+
+\section{Joint calibration equivalence}
+\label{sec:existence}
+
+Let $x(u)$ and $y(u)$ be the lower quantile functions of $X$ and $Y$ under $\Q_N$, with CDFs $F_X$ and $F_Y$.
+
+\begin{theorem}[Three-smile consistency]
+\label{thm:existence}
+Under the marginal conditions~\eqref{eq:marginals}, a joint positive-bond term structure model reproducing $C_S$, $C_L$, and $C_F$ exists if and only if, for every $z$ with $a = 1 + \beta z > 0$,
+\begin{equation}
+\label{eq:floor}
+C_F(z) \ge B(z) := n a \int_0^1 [k x(u) - y(u)]^+ \, du, \qquad k = c + \frac{1}{a}.
+\end{equation}
+Whenever the two early smiles admit any positive-bond completion, $B$ itself is an attainable later smile on this domain.
+\end{theorem}
+
+\begin{proof}
+For necessity, the forward bond price satisfies $Q / P = \E_1[V \mid \cf_{T_0}]$, and the Radon-Nikodym derivative of $\Q_1$ with respect to $\Q_N$ at $T_0$ is $n X / p_1$. Conditional Jensen's inequality gives
+\[
+C_F(z) \ge p_1 \E_1\bigl[(1 - a Q / P)^+\bigr] = n a \E_N\bigl[(k X - Y)^+\bigr],
+\]
+using $N a (k X - Y) = P - a Q$. For any positive random variables $A, D$, integrating $\one_{\{D \le t < A\}}$ over $t > 0$ yields $\E[(A - D)^+] \ge \int_0^\infty [F_D(t) - F_A(t)]^+ dt$, with equality when $A$ and $D$ are comonotonic. Taking $A = k X$ and $D = Y$ preserves comonotonicity for every $k > 0$, proving~\eqref{eq:floor}.
+
+For sufficiency, let $U \sim \mathrm{Unif}(0, 1)$ under $\Q_N$, set $X = x(U)$ and $Y = y(U)$, and tilt by $n X / p_1$ to obtain $\Q_1$. Define $W = Y / X - c$. Then $\E_1[W] = p_2 / p_1$ and $B(z) = p_1 \E_1[(1 - a W)^+]$, so~\eqref{eq:floor} states $\E_1[(h - W)^+] \le \E_1[(h - V)^+]$ for all $h = 1/a > 0$. Letting $h \downarrow 0$ forces $W \ge 0$, and dividing by $h$ as $h \downarrow 0$ excludes any atom at $0$ because $V > 0$ a.s. Equal means and put ordering imply $W \cx V$. By Strassen's theorem, there is a martingale kernel drawing $V$ conditional on $W$ with $\E_1[V \mid U] = W$. Recovering $N = (1 - c X)^{-1}$, $P = N X$, and $Q = P W$, with state prices $n \, d\Q_N / N$ at $T_0$ and $P$ times the conditional kernel at $T_1$, yields a positive-bond model matching all three smiles. Setting $V = W$ attains $B$ whenever $W > 0$.
+\end{proof}
+
+\begin{remark}
+Two complete early smiles alone admit a positive completion if and only if $y(u) > c x(u)$ for almost every $u \in (0, 1)$.
+\end{remark}
+
+\section{Reading the floor from premiums and the semi-static hedge}
+\label{sec:hedge}
+
+Fix a later strike $z$ with $a = 1 + \beta z > 0$. For $t > 0$, define the strike maps and scaled premium difference
+\[
+y_t = \frac{1/t - 1}{\beta}, \qquad x_t = \frac{k/t - 1 - c}{\alpha}, \qquad D_z(t) = a t \bigl\{ C_L(y_t) - C_S(x_t) \bigr\}, \qquad D_z(0) = 0.
+\]
+The portfolio costing $D_z(t)$ has $T_0$ exercise value $N a \bigl[(t - Y)^+ - (t - k X)^+\bigr]$, and $D_z'(t) = n a [F_Y(t) - F_X(t/k)]$ almost everywhere. Theorem~\ref{thm:existence} therefore rewrites the floor as the positive variation of $D_z$:
+\begin{equation}
+\label{eq:posvar}
+B(z) = \int_0^\infty [D_z'(t)]^+ \, dt = \sup_{\mathcal{I}} \sum_{(l, r] \in \mathcal{I}} \bigl\{ D_z(r) - D_z(l) \bigr\},
+\end{equation}
+where the supremum ranges over finite collections $\mathcal{I}$ of disjoint intervals.
+
+For any finite union $I$ of disjoint intervals, the corresponding early option portfolio pays
+\[
+H_I = N a \int_I \bigl(\one_{\{Y \le t\}} - \one_{\{k X \le t\}}\bigr) dt \le N a (k X - Y)^+ = (P - a Q)^+.
+\]
+If its sale proceeds exceed $C_F(z)$, sell $H_I$ and buy one later payer $F$ at strike $z$ for a strictly positive present-value credit. At $T_0$, unwind delivered swaps at bond values: if $P - a Q \le 0$, then $-H_I \ge 0$ and the later option remains; if $P - a Q > 0$, sell one $T_1$ bond and buy $a$ units of the $T_2$ bond to raise $P - a Q \ge H_I$, leaving at $T_1$ the nonnegative liquidation value $-1 + a V + (1 - a V)^+ \ge 0$.
+
+Taking a single interval $I = (0, 1/a]$ sets $x_t = y_t = z$ and recovers the familiar same-strike triangle $C_L(z) \le C_S(z) + C_F(z)$. Allowing multiple disjoint intervals captures protection that every single-threshold test misses.
+
+\section{Counterexample and five-option ticket}
+\label{sec:counterexample}
+
+Take annual accruals ($\alpha = \beta = 1$, $c = 1$), $r = 0.96$, $p_i = r^{i+1}$, $d = 0.002$, and $k_0 = 1 + r$. Assign the early marginals under $\Q_N$:
+\begin{center}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Mass & $k_0 X$ & $Y$ & $S$ par rate & $L$ par rate \\
+\midrule
+$1/4$ & $0.950$ & $0.948$ & $6.3158\%$ & $5.4852\%$ \\
+$1/2$ & $0.960$ & $0.962$ & $4.1667\%$ & $3.9501\%$ \\
+$1/4$ & $0.970$ & $0.968$ & $2.0619\%$ & $3.3058\%$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+Let $x_1 = 0.950 / k_0$, $\bar{x} = r / k_0$, $H = d / x_1$, and $w = x_1 / (4 \bar{x})$. Under $\Q_1$, let $V$ take values $r - H, r, r + H$ with probabilities $w, 1 - 2w, w$. All marginal conditions~\eqref{eq:marginals} hold and every par rate is strictly positive.
+
+At the forward strike $z_* = 1/r - 1$ ($a = 1/r$, $k = k_0$), the later payer costs $p_1 a w H = 9.80$ bp, whereas the sharp floor is $n a (d/4 + d/4) = 19.60$ bp. As Figure~\ref{fig:dz} shows, $D_{z_*}(t)$ rises by $+9.8$ bp on $[0.948, 0.950]$, drops by $-19.6$ bp on $[0.960, 0.962]$, and rises again by $+9.8$ bp on $[0.968, 0.970]$. Every prefix $D_{z_*}(t)$ and suffix $-D_{z_*}(t)$ is at most $9.8$ bp, and exact rational breakpoint analysis confirms that every single-threshold and same-strike triangle inequality passes across the entire strike continuum.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.46cm,y=.09cm,font=\small]
+\draw[gray!60] (0,0)--(27,0);
+\foreach \y/\txt in {9.8/9.8,-9.8/-9.8}{
+ \draw[gray!40,dashed] (0,\y)--(27,\y);
+ \node[left] at (0,\y) {\txt};}
+\node[left] at (0,0) {0};
+\draw[line width=0.9pt] (0,0)--(3,0) (5,9.8)--(15,9.8) (17,-9.8)--(23,-9.8) (25,0)--(27,0);
+\draw[line width=1.8pt] (3,0)--(5,9.8) (23,-9.8)--(25,0);
+\draw[dashed,line width=1.2pt] (15,9.8)--(17,-9.8);
+\foreach \x/\txt in {3/.948,5/.950,15/.960,17/.962,23/.968,25/.970}{
+ \draw (\x,-12)--(\x,-13);
+ \node[below,font=\footnotesize] at (\x,-13){\txt};}
+\node[above] at (7.5,10.5){First rise $+9.8$};
+\node[above] at (23.2,1.0){Second rise $+9.8$};
+\node[above] at (2,11.2){$D_{z_*}(t)$ (bp)};
+\node[right] at (26.5,-15.5){$t$};
+\end{tikzpicture}
+\caption{Scaled premium difference $D_{z_*}(t)$ in bp. Two separate rises sum to $19.6$ bp against a $9.8$ bp later payer, while every single prefix or suffix stays at or below $9.8$ bp.}
+\label{fig:dz}
+\end{figure}
+
+\paragraph{Five-option ticket on a $25$ bp grid.}
+On a discrete strike grid, define thresholds $t_L(y) = (1 + \beta y)^{-1}$ and $t_S(x) = k / (1 + c + \alpha x)$. For any payer pair $(t_L, t_S)$ and receiver pair $(u_L, u_S)$ satisfying $t_L \le t_S$, $u_L \le u_S$, and $t_L \le u_L$, the normalized early liability satisfies
+\begin{equation}
+\label{eq:fiveleg}
+(t_L - Y)^+ - (t_S - k X)^+ + (k X - u_S)^+ - (Y - u_L)^+ \le (k X - Y)^+,
+\end{equation}
+because replacing $t_S$ by $t_L$ and $u_S$ by $u_L$ weakly increases the left side and produces the integral of $\one_{\{Y \le t\}} - \one_{\{k X \le t\}}$ over $(0, t_L] \cup (u_L, \infty)$.
+
+On the $25$ bp grid of the example above, taking $z = 4.25\%$ yields the five-option ticket:
+\begin{center}
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Swaption & Side & Strike & Units & Mid (bp/unit) \\
+\midrule
+1y into 1y & Payer & $4.25\%$ & $+1$ & $47.10000$ \\
+1y into 2y & Payer & $4.25\%$ & $-1$ & $55.08384$ \\
+1y into 1y & Receiver & $3.25\%$ & $-817/813$ & $27.66000$ \\
+1y into 2y & Receiver & $3.75\%$ & $+417/415$ & $20.22720$ \\
+2y into 1y & Payer & $4.25\%$ & $+1$ & $7.98384$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+For a uniform option half-spread $s$ in bp, the present-value credit is $7.47140808 - s(3 + 817/813 + 417/415)$, breaking even at $s = 1.49138$ bp and yielding $4.96654$ bp at $s = 0.50$ bp.
+
+\section{Coupon settlement, payment lags, and multi-period strips}
+\label{sec:extensions}
+
+\paragraph{Coupon-level settlement check.}
+Suppose assignments at $T_0$ are known before exercising early longs, voluntary exercise is permitted, and cash rolls at the gross floating accumulations $G_1, G_2 > 0$. Writing $S(x)$ and $L(y)$ for signed payer swaps, each nonempty assignment case reduces to $a s S(x) - a t L(y)$ with $s \ge t$ together with exercising one unit of the later payer. The resulting $T_1$ and $T_2$ net coupons are $H_1 = a(s - t)(G_1 + c) - 1 + a t$ and $H_2 = (1 - a t) G_2$, so $G_2 H_1 + H_2 = a(s - t)(G_1 + c) G_2 \ge 0$.
+
+\paragraph{Exact payment-delay residual.}
+If period $i$ pays on date $d_i \ge T_i$, let $D_i = P(E_0, d_i)$ and $J_i$ be the $E_0$-value of $G_i$ paid at $d_i$, with $S_x = J_1 - (1 + \alpha x) D_1$, $R_z = J_2 - a D_2$, and $L_y = J_1 - (1 + \alpha y) D_1 + J_2 - (1 + \beta y) D_2$. Setting $m = a s = (1 + a c)/(1 + c + \alpha x)$ and $\ell = a t = a / (1 + \beta y)$ gives the exact identity
+\begin{equation}
+\label{eq:delay}
+m S_x - \ell L_y + R_z = (m - \ell)(J_1 + c D_1) + (1 - \ell)(J_2 - D_1).
+\end{equation}
+For the unit-accrual receiver pair ($m = 817/813$, $\ell = 417/415$), nonnegativity holds whenever $(J_2 - D_1)/(J_1 + D_1) \le (m - \ell)/(\ell - 1) = 17/813 \approx 2.0910\%$. For zero delay, $J_2 = D_1$ and the residual vanishes.
+
+\begin{corollary}[Overlapping strip of smiles]
+\label{cor:strip}
+Given all one- and two-coupon smiles on a finite date grid, a consistent positive-bond model exists if and only if every adjacent triangle satisfies Theorem~\ref{thm:existence} with the same initial curve and matching one-coupon smiles on overlaps.
+\end{corollary}
+
+\begin{proof}
+Each triangle supplies a joint law of $(P_i, Q_i)$ under $\Q_{T_i}$ and a conditional kernel for $P_{i+1}$ with mean $Q_i / P_i$. Propagating state prices by $P_i$ and the kernel reproduces the exact marginal of $P_{i+1}$ required by the next triangle; drawing $Q_{i+1}$ from that triangle's conditional law given $P_{i+1}$ and pricing longer bonds by backward induction preserves all one- and two-coupon smiles by the tower property.
+\end{proof}
+
+\section{A separate two-option same-expiry static test}
+\label{sec:static}
+
+At a single expiry $T_0$ with unit accruals and $x \ge 0$, positivity of $Q$ implies $1 - (1 + x) P - (2 + x) Q \le 1 - (1 + x) P$, hence $C_L(1 + x) \le C_S(x)$. This rules out sufficiency of individual annuity-measure consistency plus the same-strike triangle $C_L(K) \le C_S(K) + C_F(K)$.
+
+Take $r = 0.96$, $p_i = r^{i+1}$, and $f = 1/r - 1$. Under each elementary swap's annuity measure, assign probability $1\%$ to $h_j$ and $99\%$ to $(100 f - h_j)/99$, with $h_S = 0.06$ and $h_F = 1.10$, and set $C_L(K) = C_S(K) + C_F(K)$ for all $K$. Each smile is individually valid on the initial curve and satisfies every same-strike triangle with equality. At $x = 5\%$, however, $C_S(5\%) = 0.92160$ bp while $C_L(105\%) = 4.42368$ bp, so buying $S(5\%)$ and selling $L(105\%)$ locks in a static present-value credit of $3.50208$ bp with nonnegative exercise value at $T_0$.
+
+\section{Finite quotes and sharp two-exercise bounds}
+\label{sec:lp}
+
+Consider arbitrary coupon dates $T_0, \dots, T_n$, accruals $\delta_j > 0$, and two decision dates $T_0, T_m$ ($0 < m < n$), where $S, L$ cover $[0, m], [0, n]$ at $T_0$, $F$ covers $[m, n]$ at $T_m$, and an optional midcurve $M$ covers $[m, n]$ at $T_0$. Impose finite positive adjacent bond-ratio limits $\ell_j \le P(T, T_j)/P(T, T_{j-1}) \le u_j$ at both decision dates.
+
+Partition $T_0$ by crossing the strike intervals of the quoted early swaps. For each cell $i$, introduce a nonnegative state-price bond vector $b_i = (b_{i0}, \dots, b_{in})$, and split each parent at $T_m$ by the $F$ strike intervals (including the target strike $K$) into child vectors $w_{ih} = (w_{ih,m}, \dots, w_{ih,n}) \ge 0$. Enforce
+\[
+\sum_i b_{ij} = p_j \quad (0 \le j \le n), \qquad \sum_h w_{ih,j} = b_{ij} \quad (m \le j \le n),
+\]
+together with $\ell_j v_{j-1} \le v_j \le u_j v_{j-1}$ on every vector $v$. Writing $g_{ab}(v, K) = v_a - v_b - K \sum_{j=a+1}^b \delta_j v_j$, cell membership $g_{ab}(v, l) \ge 0 \ge g_{ab}(v, r)$ makes every quoted option linear on each cell.
+
+\begin{theorem}[Feasibility and sharp Bermudan bounds]
+\label{thm:lp}
+The linear program above is feasible if and only if some term structure model fits the quotes and ratio bounds. For a payer Bermudan at strike $K$, set $E_i = g_{0n}(b_i, K)$ and $C_i = \sum_h [g_{mn}(w_{ih}, K)]^+$. Minimizing $\sum_i v_i$ subject to $v_i \ge E_i, C_i$ gives the sharp lower bound. Duplicating every parent and its children into exercise and wait copies and maximizing $\sum E_i^{\mathrm{ex}} + \sum C_i^{\mathrm{wait}}$ gives the sharp upper bound. Both extrema are attained. For a midcurve, set $E_i = g_{mn}(b_i, K)$ and $C_i = 0$.
+\end{theorem}
+
+\begin{proof}
+Aggregating any feasible model over the cells preserves every linear constraint; pooling weakly lowers $\max(E, C)$ (giving the lower bound), and splitting by the optimal stopping decision preserves the upper objective exactly. Conversely, normalizing each positive vector by its leading state price produces valid conditional bond curves and transition probabilities reproducing every quote and the initial curve.
+\end{proof}
+
+\paragraph{Ten-coupon experiment and rational certificates.}
+Consider a $5\%$ payer exercisable at year $1$ on a $10$-year annual swap or at year $6$ on the remaining $5$-year swap, with adjacent ratio limits $[0.85, 1.05]$. A synthetic generating tree starts with $P(0, 1) = 1/1.04$, seven flat $5$-year rates $(1.6, 2.5, 3.2, 4.0, 4.7, 5.4, 6.5)\%$ with probabilities $(5, 10, 20, 30, 20, 10, 5)\%$, and year-$6$ rates $4\% + 0.65(r_i - 4\%) + \epsilon$ with shocks $(-120, -60, 0, 60, 120)$ bp and probabilities $(0.1, 0.2, 0.4, 0.2, 0.1)$. Table~\ref{tab:bermudan} lists the sharp bounds.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Midcurve (bp)} & \multicolumn{2}{c}{Bermudan (bp)} \\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Quoted strikes & Low & High & Low & High \\
+\midrule
+$2, 4, 6\%$ at mid (9 quotes) & $0.0000$ & $62.2990$ & $4.7356$ & $147.0439$ \\
+$2, 3, 4, 5, 6\%$ at mid (15 quotes) & $5.8870$ & $23.7372$ & $52.3252$ & $70.1754$ \\
+Same five, $0.5$ bp half-spread & $4.8870$ & $24.2372$ & $51.8252$ & $71.1754$ \\
+\midrule
+Generating model & \multicolumn{2}{c}{$9.1591$} & \multicolumn{2}{c}{$59.3508$} \\
+\bottomrule
+\end{tabular}
+\caption{Sharp present-value bounds for the $5\%$ midcurve and two-exercise Bermudan payer.}
+\label{tab:bermudan}
+\end{table}
+
+At a common strike, writing $U$ and $D$ for the signed short and forward swaps and $W \ge D^+$ for the later continuation value gives $(U + D)^+ \le U^+ + D^+$ and $\max(U + D, W) \le U^+ + W$, yielding the analytic outer bounds
+\[
+L - S \le M \le F, \qquad L \le B \le S + F
+\]
+(adjusted by $-2b, +b, -b, +2b$ for half-spread $b$). All eight five-strike endpoints attain these analytic bounds in exact rational trees. For the nine-quote market omitting the $5\%$ strike, exact rational LP dual certificates certify $B_5 \in [4.735587, 147.043897]$ bp, tightening the naive monotonicity and linear-interpolation range $[4.211528, 150.473129]$ bp.
+
+\section{Related work and replication}
+\label{sec:refs}
+
+The two-period annuity-due numeraire appears in Bang and Daboussi (2022, 2023). Cross-strike spread bounds and comonotonic extremes connect to Laurence and Wang (2009), Johnson and Nonas (2009), Cousin, Deleplace, and Misko (2022), and Forde (2025). Martingale coupling and robust fixed-income / Bermudan pricing connect to Strassen (1965), Leskel\"a and Vihola (2017), Hobson and Neuberger (2017), Acciaio, Beiglb\"ock, and Pammer (2021), and Hobson and Norgilas (2026).
+
+All exact rational checks (the $3.50208$ bp same-expiry credit, the $19.6$ vs.\ $9.8$ bp breakpoint audit, the five-leg ticket, and all twelve rational tree and dual certificates), the numerical LP solver and HiGHS cross-checks, and the Lean~4 formalization of the numeraire identities, five-leg pathwise hedge, payment-delay residual, and counterexamples are provided in the companion repository.
+
+\end{document}

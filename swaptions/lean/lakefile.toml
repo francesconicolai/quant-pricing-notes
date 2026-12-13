@@ -1,0 +1,6 @@
+name = "swaptions"
+version = "0.1.0"
+defaultTargets = ["Swaptions"]
+
+[[lean_lib]]
+name = "Swaptions"
