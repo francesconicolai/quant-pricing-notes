@@ -22,6 +22,10 @@ Each product folder follows the same layout:
 | [`asian-seasoning/`](asian-seasoning/README.md) | Why two QuantLib 1.44 Asian engines overprice a seasoned call by `147.83%`, when a shifted smile still passes static checks, sharp error caps, a WTI strip threshold, and four related bounds | `asian_seasoning` (6 tests) | Rebooking, vanilla hedge, WTI threshold, SOFR collar, FX cut |
 | [`quantlib-audit-1.44/`](quantlib-audit-1.44/README.md) | 25 numerical and mathematical bugs in QuantLib 1.44 (14 high-priority, including negative CIR bond puts, Bachelier puts flipping into calls, and volga off by $1/\sqrt{T}$) | `quantlib_audit` (4 tests) | Violated no-arbitrage and covariance invariants |
 
+## C++ implementations
+
+See [the C++ guide](cpp/README.md) for the QuantLib 1.44 patch, regression tests, and native autocall and swaption pricing commands. The original audit tables below the product folders describe the unpatched library.
+
 ## Quick start
 
 ```bash

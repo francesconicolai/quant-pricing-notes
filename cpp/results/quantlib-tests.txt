@@ -1,0 +1,36 @@
+
+Test module "QuantLibTests" has passed with:
+  266 test cases out of 1570 passed
+  1304 test cases out of 1570 skipped
+  1286 assertions out of 1286 passed
+
+
+Test module "QuantLibTests" has passed with:
+  313 test cases out of 1570 passed
+  1257 test cases out of 1570 skipped
+  7320 assertions out of 7320 passed
+
+
+Test module "QuantLibTests" has passed with:
+  173 test cases out of 1570 passed
+  1397 test cases out of 1570 skipped
+  1263 assertions out of 1263 passed
+
+
+Test module "QuantLibTests" has passed with:
+  226 test cases out of 1570 passed
+  1344 test cases out of 1570 skipped
+  1173 assertions out of 1173 passed
+
+
+Test module "QuantLibTests" has passed with:
+  302 test cases out of 1570 passed
+  1268 test cases out of 1570 skipped
+  2665 assertions out of 2665 passed
+
+
+Test module "QuantLibTests" has passed with:
+  290 test cases out of 1570 passed
+  1280 test cases out of 1570 skipped
+  600814 assertions out of 600814 passed
+

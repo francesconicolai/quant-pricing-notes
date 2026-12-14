@@ -1,0 +1,67 @@
+TW 9.87063256829 Choi 9.87063256829
+Asian single got 9.87063 expected 3.98278
+Asian two got 8.8738 expected 4.18683
+Asian single got 9.87063 expected 3.98278
+Asian two got 8.8738 expected 4.18683
+Asian single got 9.87063 expected 3.98278
+Asian two got 5.9824 expected 4.18321
+Asian guaranteed threw effective strike should to be positive
+Asian single got 9.87063 expected 3.98278
+Asian two got 5.9824 expected 4.18321
+Asian guaranteed threw effective strike should to be positive
+TW 256 got 4.69091 expected 4.59771
+R1 got -0.160922 expected 0
+R2 got -nan(ind) expected 0.192167
+R3 reject got 1 expected 0
+R3 allow got 0 expected 1
+R4 diffusion got 0.1 expected 0.02
+R4 variance got 0.000314775 expected 0.000491499
+R4 zero got -nan(ind) expected 0.04
+R5 got 0.814353 expected 0.816126
+R5 got 0.813533 expected 0.816126
+R5 got 0.813396 expected 0.816126
+R6 got 5e-05 expected 0.00015
+R7 got -nan(ind) expected 0.0001
+R8 threw lambda must be positive
+O1 got 9.5 expected 0
+O2 cash got 7.5799 expected 4.75
+O2 asset got 7.5799 expected 55.0799
+O2 gap got 7.5799 expected 2.8299
+O3 Black got 3.17653 expected 6.35306
+O3 normal got 0.00836155 expected 0.0167231
+O4 got -0.00880163 expected -0.00836155
+O5 got 0.95 expected 0
+O6 vega got -nan(ind) expected 0
+O6 strike got -nan(ind) expected -0.95
+O7 got 0.646746 expected 0.353254
+O8 threw maximum number of function evaluations (12) exceeded
+O9 volga got -0.348049 expected 44.4235
+O9 vanna got 0.00721939 expected -0.423142
+O9 volga got -0.303958 expected 450.588
+O9 vanna got 0.00630483 expected -4.2973
+O9 volga got 3.52458 expected -38.0704
+O9 vanna got -0.0731084 expected 0.357253
+O2 vanna got -0.0176033 expected -0.0167231
+O2 volga got 0.00836155 expected 0.0167231
+O2 vanna got -0.0176033 expected -0.0167231
+O2 volga got 0.00836155 expected 0.0167231
+O2 vanna got -0.0176033 expected -0.0167231
+O2 volga got 0.00836155 expected 0.0167231
+O2 vanna got -0.0176033 expected -0.0167231
+O2 volga got 0.00836155 expected 0.0167231
+O2 vanna got -0.0176033 expected -0.0167231
+O2 volga got 0.00836155 expected 0.0167231
+O2 vanna got -0.0176033 expected -0.0167231
+O2 volga got 0.00836155 expected 0.0167231
+M1 got -nan(ind) expected 0.398693
+M2 got 134 expected 200
+M3 threw too few iterations
+M3 Poisson threw accuracy not reached
+C1 got 0.64 expected 0
+C2 AMH got -nan(ind) expected 0
+C2 HR got -nan(ind) expected 0
+C2 Galambos got -nan(ind) expected 0
+C3 got inf expected 0.736137
+C4 got 0.422222 expected 0.42
+C5 got 0 expected 1
+65 failed checks

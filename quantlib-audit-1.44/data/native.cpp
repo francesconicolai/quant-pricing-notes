@@ -42,7 +42,11 @@ int main(){
     grid("HuslerReiss","2",HuslerReissCopula(2));
     grid("Independent","-",IndependentCopula());
     grid("MarshallOlkin","0.5/0.3",MarshallOlkinCopula(.5,.3));
-    grid("MarshallOlkin","2/2",MarshallOlkinCopula(2,2));
+    try {
+        grid("MarshallOlkin","2/2",MarshallOlkinCopula(2,2));
+    } catch (const Error&) {
+        std::cerr << "Invalid Marshall-Olkin parameters rejected\n";
+    }
     grid("Max","-",MaxCopula());
     grid("Min","-",MinCopula());
     grid("Plackett","2",PlackettCopula(2));
