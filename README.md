@@ -1,6 +1,8 @@
 # quant-pricing-notes
 
-A teaching project where we check the pricing of a few financial products for fun.
+A teaching project where we check the pricing of a few financial products mainly for fun.
+
+**Disclaimer.** This repository is for educational and exploratory purposes only. I take absolutely no responsibility for anyone using these notes, scripts, patches, or proofs for trading, risk management, valuation, or any other purpose. Use at your own risk.
 
 Each subdirectory picks a concrete derivative or library routine, derives the model-free bounds or exact identities in a short note, reproduces the numbers in Python, and formalizes the core algebra and inequalities in Lean 4.
 
