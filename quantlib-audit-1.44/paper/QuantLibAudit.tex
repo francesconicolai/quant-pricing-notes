@@ -1,0 +1,95 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\title{QuantLib 1.44 Mathematical and Numerical Audit}
+\author{}
+\date{December 14, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We audit QuantLib~1.44 (2,658 C++ files, 585,476 lines of source) across short-rate models, stochastic processes, option calculators, probability distributions, and copulas. While all 1,570 upstream test cases (614,521 assertions) and 34,530 broad control comparisons pass, targeted mathematical testing identifies 25 issues, including 14 high-priority findings where an admissible input silently returns a wrong price, risk sensitivity, quantile, or probability. Prominent failures include negative short-dated CIR bond option prices ($-0.16092$ vs.\ $\approx 0$), an out-of-the-money Bachelier put returning $9.50$ instead of $\approx 0$, Black and Bachelier volga scaled by $1/\sqrt{T}$, an incorrect G2 instantaneous covariance factor ($\rho\sigma$ instead of $\rho\eta$), Student-$t$ density overflow to \texttt{NaN} at $\nu = 400$, Poisson medians decreasing as the mean rises ($134$ at mean $200$), and negative-parameter Clayton copula values exceeding the upper Fr\'echet bound ($0.64$ at $(0.01, 0.01)$).
+\end{abstract}
+
+\section{Summary of headline findings}
+\label{sec:summary}
+
+Table~\ref{tab:headline} lists the seven most severe numerical failures verified against independent closed-form formulas, SciPy/Boost references, and central differences.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Component & Defect & QuantLib 1.44 & Reference \\
+\midrule
+CIR bond option (R1) & Negative put price at $K = 0.80$, $t = 1/365$ & $-0.16092$ & $\approx 0$ \\
+Bachelier calculator (O1) & OTM put priced as ITM call ($F=110, K=100, s=1$) & $9.50000$ & $\approx 0$ \\
+Black volga (O3) & Four-year volatility sensitivity ($\partial\text{vega}/\partial\sigma$) & $3.17653$ & $6.35306$ \\
+G2 process (R6) & Instantaneous covariance ($\sigma=1\%, \eta=3\%, \rho=0.5$) & $0.00005$ & $0.00015$ \\
+Student-$t$ density (M1) & Density at $x = 0$, $\nu = 400$ & \texttt{NaN} & $0.39869$ \\
+Poisson quantile (M2) & Median at mean $\lambda = 200$ & $134$ & $200$ \\
+Clayton copula (C1) & Value at $\theta = -0.5$, $(0.01, 0.01)$ & $0.64000$ & $0$ \\
+\bottomrule
+\end{tabular}
+\caption{Selected high-priority numerical discrepancies in QuantLib 1.44.}
+\label{tab:headline}
+\end{table}
+
+All tests ran on Windows x64 (MSVC 19.42, Boost 1.88, CMake Release, Python wheel 1.44). Automated screening covered all 2,658 files; detailed mathematical verification focused on rates, option calculators, distributions, and copulas (2,122 files received static screening only).
+
+\section{Rates and stochastic processes (R1--R8)}
+\label{sec:rates}
+
+\begin{enumerate}
+\item \textbf{R1 (High): Negative CIR bond option prices.} \texttt{chisquaredistribution.cpp:33--89} sums the noncentral $\chi^2$ series from index zero, so $\exp(-\lambda/2)$ underflows before significant terms are reached (at $\nu = 2, \lambda = 2000, x = 2002$, QuantLib returns $0$ vs.\ $0.50445873$). In \texttt{coxingersollross.cpp:76--123}, valuing calls via two such CDFs and puts by parity produces negative puts when $t = 1/365$, $S = 1$, $r_0 = \theta = 4\%$, $\kappa = 0.5$, $\sigma = 0.1$: at $K = 0.80$, call $= 0$ (ref.\ $0.16092180$) and put $= -0.16092180$ (ref.\ $\approx 0$), violating $C \ge \max(P(0, S) - K P(0, t), 0)$. The same underflow breaks \texttt{extendedcoxingersollross.cpp} and the \texttt{NonCentralChiSquareVariance} path in \texttt{hestonprocess.cpp}.
+\item \textbf{R2 (Medium): Bond and option mature together.} \texttt{coxingersollross.cpp:102--118} divides by $B(t, S) = 0$ when $S = t$, returning \texttt{NaN} instead of $(1 - K)^+ P(0, t) = 0.19216683$ at $t = S = 1, K = 0.8$.
+\item \textbf{R3 (High): Stale CIR Feller constraint.} \texttt{coxingersollross.cpp:26--54} captures initial $\kappa, \theta$ in the volatility constraint, accepting $(\theta, \kappa, \sigma) = (0.01, 0.05, 0.15)$ (where $2\kappa\theta = 0.001 < 0.0225 = \sigma^2$) and rejecting $(0.10, 1, 0.25)$ (where $0.20 > 0.0625$).
+\item \textbf{R4 (High): CIR diffusion and conditional variance mismatch.} \texttt{coxingersollrossprocess.hpp:94--119} returns $\sigma$ instead of $\sigma\sqrt{x}$ ($0.10$ vs.\ $0.02$ at $x = 0.04$), and \texttt{coxingersollrossprocess.cpp:32--38} ignores $x$ and doubles the $\theta$ term instead of computing $\operatorname{Var}(X' \mid x) = (\sigma^2/\kappa)[x a(1 - a) + \theta(1 - a)^2/2]$ with $a = e^{-\kappa\Delta t}$ ($0.000314775$ for both $x = 0.04$ and $0.09$, vs.\ $0.000252848$ and $0.000491499$).
+\item \textbf{R5 (High): CIR trinomial tree bias.} Passing the raw CIR process to a state-independent trinomial lattice evaluates variance once per step at state zero. At $r_0 = 0.01, \theta = 0.06, \kappa = 0.5, \sigma = 0.18$, the $5$-year discount converges to $0.813396$ at 800 steps against the exact $0.816126$ (bias $0.002730$).
+\item \textbf{R6 (High): G2 instantaneous covariance factor.} \texttt{g2process.cpp:61--74} and \texttt{201--207} set diffusion entry $(2, 1)$ to $\rho\sigma$ instead of $\rho\eta$. At $\sigma = 1\%, \eta = 3\%, \rho = 0.5$, instantaneous covariance is $0.00005$ (vs.\ $0.00015$) and second variance is $0.0007$ (vs.\ $0.0009$).
+\item \textbf{R7 (Medium): Hull--White zero reversion.} \texttt{hullwhiteprocess.cpp} accepts zero reversion and divides by zero, returning \texttt{NaN} instead of $\pm\sigma^2 t$.
+\item \textbf{R8 (Medium): Bates zero jump intensity.} \texttt{batesprocess.cpp:45--61} calls the inverse Poisson distribution at $\lambda\Delta t = 0$ and throws instead of reducing to Heston.
+\end{enumerate}
+
+\section{Option pricing and Greeks (O1--O9)}
+\label{sec:options}
+
+Write $F$ for forward, $K$ strike, $D$ discount, $T$ maturity, $\sigma$ annualized volatility, and $s = \sigma\sqrt{T}$.
+
+\begin{enumerate}
+\item \textbf{O1 (High): Bachelier put becomes a call.} \texttt{bacheliercalculator.cpp:99--115, 169--212} sets put $\alpha = \Phi(d) - 1$ and infers option side from the sign of $\alpha$. When $\Phi(d)$ rounds to $1$ (or $s = 0$), $\alpha = 0$ flips the side: at $F = 110, K = 100, D = 0.95, s = 1$, the put returns $9.50$ instead of $\approx 7.10 \times 10^{-25}$ (and $9.50$ vs.\ $0$ at $s = 0$).
+\item \textbf{O2 (High): Bachelier ignores nonvanilla payoffs.} \texttt{bacheliercalculator.cpp:121--188} accepts cash-or-nothing, asset-or-nothing, and gap payoffs, then prices them as vanilla options ($7.579903$ for all three at $F = K = 100, s = 20, D = 0.95$, against $4.75$, $55.079903$, and $2.829903$).
+\item \textbf{O3 (High): Volga scaled by $1/\sqrt{T}$.} \texttt{blackcalculator.cpp:511--522} and \texttt{bacheliercalculator.cpp:361--367} differentiate annualized vega with respect to total standard deviation $s$ rather than annualized volatility $\sigma$. At $F = 110, K = 100, D = 0.95$: Black volga ($\sigma = 0.20$) returns $114.17780$ vs.\ $57.08890$ at $T = 0.25$ and $3.17653$ vs.\ $6.35306$ at $T = 4$; Bachelier volga ($\sigma = 10$) returns $0.008362$ vs.\ $0.016723$ at $T = 4$.
+\item \textbf{O4 (Medium): Bachelier vanna omits discounting.} \texttt{bacheliercalculator.cpp:350--358} omits $D$ in $\partial\text{vega}/\partial F$ ($-0.008802$ vs.\ $-0.008362$ at $D = 0.95$).
+\item \textbf{O5 (High): Zero-volatility Black put has positive delta.} Inferring side from $\alpha$ in \texttt{blackcalculator.cpp:207--275} gives forward delta $+0.95$, strike derivative $-0.95$, and rho $+104.5$ for a worthless zero-vol put at $F = 110, K = 100, D = 0.95$.
+\item \textbf{O6 (Medium): Zero strike yields \texttt{NaN} Greeks.} Taking $\log(0)$ or dividing by $K = 0$ in \texttt{blackcalculator.cpp} returns \texttt{NaN} for call vega, strike delta, and strike gamma (right limits $0, -0.95, 0$).
+\item \textbf{O7 (Convention): Put ITM probabilities report call-side tails.} \texttt{blackcalculator.hpp:129--135} returns $\Phi(d_2)$ and $\Phi(d_1)$ for puts as well as calls ($64.67\%$ vs.\ $35.33\%$ at $F = 110, K = 100, s = 0.2$).
+\item \textbf{O8 (Medium): Put implied-vol Newton slope has wrong sign.} \texttt{blackformula.cpp:369--378} uses a signed forward in the derivative, causing Newton-safe to fail at 12 evaluations for ATM puts where calls converge.
+\item \textbf{O9 (High): Nonvanilla Black vanna and volga use vanilla identities.} At $T = 1, F = 110, K = 100, D = 0.95, \sigma = 0.20$, a cash digital call paying $10$ returns vanna $+0.17420$ (vs.\ $-0.62820$) and volga $-11.04799$ (vs.\ $+73.07671$).
+\end{enumerate}
+
+\section{Probability distributions and copulas (M1--M3, C1--C5)}
+\label{sec:dist}
+
+\begin{enumerate}
+\item \textbf{M1 (High): Student-$t$ density overflow.} \texttt{studenttdistribution.cpp:29--37} exponentiates log-gamma values before dividing, returning $0$ at $\nu = 342$ and \texttt{NaN} at $\nu = 400$ for $x = 0$ (reference $0.39869302$).
+\item \textbf{M2 (High): Non-monotone Poisson quantiles.} \texttt{poissondistribution.hpp:116--138} forms powers and factorials separately, causing overflow that returns medians $142, 134, 115$ for means $150, 200, 500$ (reference $150, 200, 500$).
+\item \textbf{M3 (Limit): Incomplete-gamma iteration caps.} Default 100-iteration caps throw on gamma and Poisson CDFs at parameter and argument $1{,}000$ (reference $0.504205$ and $0.508409$).
+\item \textbf{C1 (High): Negative-parameter Clayton copula.} \texttt{claytoncopula.cpp:29--44} raises $x^{-\theta} + y^{-\theta} - 1$ to $-1/\theta$ before taking the positive part, giving $0.64$ at $\theta = -0.5, (0.01, 0.01)$ (violating $C(x, y) \le \min(x, y) = 0.01$) and \texttt{NaN} at $\theta = -0.7$ (reference $0$).
+\item \textbf{C2 (Medium): Boundary \texttt{NaN}s.} Ali--Mikhail--Haq ($\theta = 1$), Galambos ($\theta = 2$), and Gaussian ($\rho = 0.5$) return \texttt{NaN} at $(0, 0)$; Husler--Reiss ($\theta = 2$) returns \texttt{NaN} at $(0.5, 1)$.
+\item \textbf{C3 (High): Frank copula overflow at strong dependence.} At $\theta = 50$ and $(0.75, 0.75)$, cancellation in small exponentials yields $\infty$ (admissible range $[0.5, 0.75]$).
+\item \textbf{C4 (Limit): Plackett precision loss near independence.} At $\theta = 1 + 10^{-14}$ and $(0.001, 1)$, catastrophic cancellation gives $0$ instead of $0.001$.
+\item \textbf{C5 (Validation): Marshall--Olkin accepts $\alpha, \beta > 1$.} Inputs $(2, 2)$ return $1$ at $(0.001, 0.001)$, violating $C(x, y) \le 0.001$.
+\end{enumerate}
+
+\section{Test gaps and verification}
+\label{sec:gaps}
+
+The upstream suite missed these bugs because \texttt{test-suite/bacheliercalculator.cpp} tests $F = K$ and $T = 1$ (where vanna and volga vanish) and duplicates ITM strikes in OTM rows, \texttt{blackcalculator.cpp} bumps total standard deviation at $T = 1$ without checking zero-vol put delta, and \texttt{copulas.cpp} compares generator draws rather than testing boundary values, rectangle probabilities, and Fr\'echet bounds directly.
+
+The companion repository includes the evidence CSVs (`findings.csv`, `checks.csv`, `experiment.csv`, `native.csv`, `copulas.csv`), a Python reference test suite reproducing the exact mathematical values above, and Lean~4 proofs of the violated algebraic invariants (CIR bond-option parity lower bound, Feller condition, G2 covariance matrix, zero-vol put payoff, volga $\sqrt{T}$ scaling, and Fr\'echet copula bounds).
+
+\end{document}

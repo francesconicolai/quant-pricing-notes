@@ -1,0 +1,32 @@
+Case,Observed
+CIR call,0
+CIR put,-0.1609218042227547
+CIR lower bound,0.1609218042227547
+CIR same date,-nan(ind)
+Extended CIR put,-0.1608771055814722
+Feller invalid accepted,1
+Feller valid accepted,0
+CIR diffusion,0.1
+CIR variance 0.040000,0.0003147754722298933
+CIR variance 0.090000,0.0003147754722298933
+CIR zero step,-nan(ind)
+CIR zero vol,-nan(ind)
+CIR bond exact,0.8161259826466926
+CIR tree 50,0.8154494606070797
+CIR tree 100,0.8143529716886273
+CIR tree 200,0.8138053609315918
+CIR tree 400,0.8135325711651359
+CIR tree 800,0.8133963744918223
+Noncentral CDF,0
+Student density,-nan(ind)
+Poisson median,134
+Bachelier cash,7.579903327627221
+Bachelier put,9.5
+Bachelier vanna,-0.008801633169107488
+Bachelier volga,0.008361551510652113
+Black put delta,0.95
+Black put prob,0.6467463084719371
+Black volga,3.176530255401103
+Black K0 vega,-nan(ind)
+Call IV,0.2
+Put IV,maximum number of function evaluations (12) exceeded

@@ -16,6 +16,7 @@ Each product lives in its own top-level subdirectory with a consistent layout:
 | `autocalls/` | Sharp model-free bounds, $K + J + 2$ common support, and verifiable hedges for autocalls from finitely many option quotes | `autocalls_bounds` (`unittest`) | Core theorems + executable verifier (`lake build`) |
 | `swaptions/` | Three-smile swaption consistency, five-leg arbitrage certificates, and sharp midcurve/Bermudan bounds | `swaption_bounds` (`unittest`) | Numeraire identities, five-leg hedge, counterexamples (`lake build`) |
 | `asian-seasoning/` | Seasoned Asian option strike-lookup defect, horizontal smile translations, sharp error bounds, WTI static threshold, SOFR collar, and FX cut bounds | `asian_seasoning` (`unittest`) | Rebooking, vanilla hedge, WTI threshold, SOFR collar, FX cut (`lake build`) |
+| `quantlib-audit-1.44/` | QuantLib 1.44 audit (25 issues, 14 high-priority across CIR, G2, Bachelier, Black Greeks, distributions, and copulas) | `quantlib_audit` (`unittest`) | Core algebraic and no-arbitrage invariants (`lake build`) |
 
 ## Quick start
 
@@ -46,6 +47,15 @@ python -m asian_seasoning.cli check
 python -m unittest discover -s tests -v
 
 # Asian seasoning: build Lean 4 proofs
+cd ../lean
+lake build
+
+# QuantLib 1.44 audit: run reference checks and tests
+cd ../../quantlib-audit-1.44/python
+python -m quantlib_audit.cli check
+python -m unittest discover -s tests -v
+
+# QuantLib 1.44 audit: build Lean 4 proofs
 cd ../lean
 lake build
 ```

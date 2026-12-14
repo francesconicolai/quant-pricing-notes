@@ -1,0 +1,115 @@
+Group,Comparisons,Outside tolerance,Max absolute error,Worst input,Observed,Reference,Tolerance
+Calendar Argentina.Merval,315,0,0,"(0, 1)",45659,45659,0
+Calendar Australia.ASX,315,0,0,"(0, 1)",45659,45659,0
+Calendar Australia.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Austria.Exchange,315,0,0,"(0, 1)",45659,45659,0
+Calendar Austria.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Botswana.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar Brazil.Exchange,315,0,0,"(0, 1)",45659,45659,0
+Calendar Brazil.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Canada.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Canada.TSX,315,0,0,"(0, 1)",45659,45659,0
+Calendar Chile.SSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar China.IB,315,0,0,"(0, 1)",45659,45659,0
+Calendar China.SSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar Croatia.ZSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar CzechRepublic.PSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar Denmark.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar Finland.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar France.Exchange,315,0,0,"(0, 1)",45659,45659,0
+Calendar France.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Germany.Eurex,315,0,0,"(0, 1)",45659,45659,0
+Calendar Germany.FrankfurtStockExchange,315,0,0,"(0, 1)",45659,45659,0
+Calendar Germany.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Germany.Xetra,315,0,0,"(0, 1)",45659,45659,0
+Calendar HongKong.HKEx,315,0,0,"(0, 1)",45659,45659,0
+Calendar Hungary.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar Iceland.ICEX,315,0,0,"(0, 1)",45659,45659,0
+Calendar India.NSE,315,0,0,"(0, 1)",45658,45658,0
+Calendar Indonesia.BEJ,315,0,0,"(0, 1)",45659,45659,0
+Calendar Indonesia.JSX,315,0,0,"(0, 1)",45659,45659,0
+Calendar Israel.SHIR,315,0,0,"(0, 1)",45659,45659,0
+Calendar Israel.Settlement,315,0,0,"(0, 1)",45658,45658,0
+Calendar Israel.TASE,315,0,0,"(0, 1)",45658,45658,0
+Calendar Israel.Telbor,315,0,0,"(0, 1)",45659,45659,0
+Calendar Italy.Exchange,315,0,0,"(0, 1)",45659,45659,0
+Calendar Italy.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Japan.default,315,0,0,"(0, 1)",45663,45663,0
+Calendar Malaysia.KLSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar Malta.MSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar Mexico.BMV,315,0,0,"(0, 1)",45659,45659,0
+Calendar Montenegro.MNSE,315,0,0,"(0, 1)",45660,45660,0
+Calendar NewZealand.Auckland,315,0,0,"(0, 1)",45660,45660,0
+Calendar NewZealand.Wellington,315,0,0,"(0, 1)",45660,45660,0
+Calendar NorthMacedonia.MSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar Norway.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar NullCalendar.default,315,0,0,"(0, 1)",45658,45658,0
+Calendar Philippines.PSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar Poland.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Poland.WSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar Romania.BVB,315,0,0,"(0, 1)",45660,45660,0
+Calendar Romania.Public,315,0,0,"(0, 1)",45660,45660,0
+Calendar Russia.MOEX,315,0,0,"(0, 1)",45658,45658,0
+Calendar Russia.Settlement,315,0,0,"(0, 1)",45663,45663,0
+Calendar SaudiArabia.Tadawul,315,0,0,"(0, 1)",45658,45658,0
+Calendar Serbia.BSE,315,0,0,"(0, 1)",45660,45660,0
+Calendar Singapore.SGX,315,0,0,"(0, 1)",45659,45659,0
+Calendar Slovakia.BSSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar Slovenia.LSE,315,0,0,"(0, 1)",45660,45660,0
+Calendar SouthAfrica.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar SouthKorea.KRX,315,0,0,"(0, 1)",45659,45659,0
+Calendar SouthKorea.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Sweden.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar Switzerland.default,315,0,0,"(0, 1)",45660,45660,0
+Calendar TARGET.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar Taiwan.TSEC,315,0,0,"(0, 1)",45659,45659,0
+Calendar Thailand.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar Turkey.default,315,0,0,"(0, 1)",45659,45659,0
+Calendar Ukraine.USE,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedKingdom.Exchange,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedKingdom.Metals,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedKingdom.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedStates.FederalReserve,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedStates.GovernmentBond,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedStates.LiborImpact,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedStates.NERC,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedStates.NYSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedStates.SOFR,315,0,0,"(0, 1)",45659,45659,0
+Calendar UnitedStates.Settlement,315,0,0,"(0, 1)",45659,45659,0
+Calendar Uzbekistan.UZSE,315,0,0,"(0, 1)",45659,45659,0
+Calendar WeekendsOnly.default,315,0,0,"(0, 1)",45658,45658,0
+Gregorian calendar,354,0,0,-1500,2,2,0
+Actual360,177,0,0.0,-1500,0.8944444444444445,0.8944444444444445,1e-10
+Actual364,177,0,0.0,-1500,0.8846153846153846,0.8846153846153846,1e-10
+Actual365Fixed,177,0,0.0,-1500,0.8821917808219178,0.8821917808219178,1e-10
+Actual36525,177,0,0.0,-1500,0.8815879534565366,0.8815879534565366,1e-10
+Actual366,177,0,0.0,-1500,0.8797814207650273,0.8797814207650273,1e-10
+ActualActual ISDA,177,0,2.220446049250313e-16,-1347,1.3013698630136985,1.3013698630136987,1e-10
+30E/360,177,0,0,-1500,318,318,0
+Rate accumulation,300,0,0.0,"(-0.01, 1, 0, 1)",0.999972602739726,0.999972602739726,1e-10
+Rate inversion,300,0,4.018139987405078e-14,"(0.01, 1, 1, 2)",0.009999999999959819,0.01,1e-10
+Flat curve discount,300,0,0.0,"(-0.01, 1, 0, 1)",1.0000273980109045,1.0000273980109045,1e-10
+Zero bond price,300,0,2.842170943040401e-14,"(-0.01, 90, 1, 2)",100.24749961923494,100.24749961923497,1e-10
+Zero bond modified duration,300,0,1.7763568394002505e-15,"(-0.01, 3650, 1, 2)",10.050251256281406,10.050251256281408,1e-10
+Zero bond convexity,300,0,2.842170943040401e-14,"(-0.01, 3650, 0, 1)",246.9135802469136,246.91358024691357,1e-10
+Normal PDF,153,0,1.1102230246251565e-16,"(np.float64(-1.5999999999999996), -1, 0.4)",0.32379398916472985,0.32379398916472973,1e-10
+Normal CDF,153,0,1.1102230246251565e-16,"(np.float64(-0.5999999999999996), -1, 0.4)",0.8413447460685433,0.8413447460685431,1e-10
+Student CDF,255,0,3.1000896294486324e-13,"(np.float64(-1.5999999999999996), 100)",0.05637665687310728,0.05637665687341729,1e-07
+Student PDF,255,0,2.8277380437202737e-13,"(np.float64(0.0), 100)",0.3979461869361887,0.39794618693590594,1e-08
+Binomial PMF,380,0,2.9039548543607907e-12,"(60, 0.5, 27)",0.07633199824608453,0.07633199824318057,1e-09
+Binomial CDF,380,0,7.725042827644302e-12,"(60, 0.81, 49)",0.6041189831876204,0.6041189831798953,1e-07
+Unweighted statistics,16,0,9.769962616701378e-15,"(1000, 'kurtosis')",1.5794668241302041,1.5794668241302139,1e-10
+OU expectation,16,0,6.938893903907228e-18,"(0, 0.01)",0.03,0.030000000000000006,1e-10
+OU variance,16,0,1.6263032587282567e-19,"(0.1, 1)",0.0003625384938440364,0.0003625384938440362,1e-10
+LinearInterpolation,101,0,0.0,0.0,1.0,1.0,1e-10
+LogLinearInterpolation,101,0,2.220446049250313e-16,0.21,1.0212220516375288,1.0212220516375285,1e-10
+European NPV,450,0,3.197442310920451e-14,"(1460, -0.01, 0.03, 0.1, 105, -1)",22.09598471525436,22.095984715254392,1e-08
+European delta,450,0,1.8596235662471372e-15,"(91, 0.07, 0.02, 0.1, 105, 1)",0.2399779621126267,0.23997796211262856,1e-08
+European gamma,450,0,7.28583859910259e-16,"(30, 0.03, 0, 0.1, 105, -1)",0.038597502049086775,0.03859750204908605,1e-08
+European vega,450,0,9.237055564881302e-14,"(1460, -0.01, 0.03, 0.1, 100, -1)",55.388878989659695,55.3888789896596,1e-08
+European rho,450,0,2.2737367544323206e-13,"(1460, -0.01, 0.03, 0.1, 100, -1)",-339.6956050529116,-339.69560505291184,1e-08
+European strikeSensitivity,450,0,1.9984014443252818e-15,"(30, 0.07, 0.02, 0.2, 95, 1)",-0.8210319613702634,-0.8210319613702614,1e-08
+Black formula,450,0,2.842170943040401e-14,"(91, 0.07, 0.02, 0.5, 75, 1)",26.987863708654395,26.987863708654423,1e-08
+Bachelier formula,450,0,1.4210854715202004e-14,"(1460, -0.01, 0.03, 0.5, 125, -1)",65.47059864644851,65.47059864644852,1e-08
+Black implied stdev,412,0,8.457186340127265e-11,"(91, 0.03, 0, 0.2, 100, 1)",0.0998629198282186,0.09986291974364674,2e-08
+Bachelier implied vol,414,0,7.620570841027074e-13,"(365, 0.03, 0, 0.1, 75, 1)",9.999999999999238,10.0,1e-07

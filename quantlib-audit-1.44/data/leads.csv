@@ -1,0 +1,49 @@
+﻿File,Line,Screen,Excerpt
+ql/cashflows/overnightindexedcoupon.cpp,261,author note,"QL_FAIL(""Average OIS Coupon does not have an effectiveIndexFixing""); // FIXME: better error message"
+ql/experimental/credit/cdo.cpp,109,author note,// FIXME: Investigate accuracy.
+ql/experimental/credit/gaussianlhplossmodel.cpp,97,author note,const Real one = 1.0 - 1.0e-12;  // FIXME DUE TO THE INV CUMUL AT 1
+ql/experimental/credit/onefactorcopula.cpp,30,author note,// FIXME
+ql/experimental/credit/onefactorcopula.cpp,114,author note,// FIXME: define range for Y via cutoff quantil?
+ql/experimental/credit/onefactorcopula.cpp,135,author note,// FIXME: define range for Y via cutoff quantil?
+ql/experimental/credit/onefactorstudentcopula.cpp,48,author note,// FIXME:
+ql/experimental/credit/onefactorstudentcopula.cpp,76,author note,// FIXME:
+ql/experimental/credit/onefactorstudentcopula.cpp,130,author note,// FIXME:
+ql/experimental/credit/onefactorstudentcopula.cpp,158,author note,// FIXME:
+ql/experimental/credit/onefactorstudentcopula.cpp,212,author note,// FIXME:
+ql/experimental/credit/onefactorstudentcopula.cpp,241,author note,// FIXME:
+ql/experimental/credit/syntheticcdo.cpp,132,author note,// FIXME: it could have also expired (knocked out) because theres
+ql/experimental/inflation/interpolatedyoyoptionletstripper.hpp,41,author note,\bug Tests currently fail.
+ql/experimental/inflation/kinterpolatedyoyoptionletvolatilitysurface.hpp,43,author note,\bug Tests currently fail.
+ql/experimental/inflation/yoyinflationoptionletvolatilitystructure2.hpp,74,author note,//FIXME approx
+ql/instruments/assetswap.hpp,48,author note,\bug fair prices are not calculated correctly when using
+ql/instruments/cpiswap.cpp,158,author note,Real CPISwap::fixedLegNPV() const {//FIXME
+ql/instruments/cpiswap.cpp,164,author note,Real CPISwap::floatLegNPV() const {//FIXME
+ql/math/interpolations/multicubicspline.hpp,463,author note,\bug cannot interpolate at the grid points on the boundary
+ql/models/marketmodels/correlations/expcorrelations.cpp,105,author note,// FIXME should check here that all rateTimes but the last
+ql/models/shortrate/onefactormodels/coxingersollross.hpp,39,author note,\bug this class was not tested enough to guarantee
+ql/models/shortrate/onefactormodels/extendedcoxingersollross.hpp,42,author note,\bug this class was not tested enough to guarantee
+ql/models/shortrate/onefactormodels/gaussian1dmodel.cpp,47,author note,// FIXME Here we should use the calculation date calendar ?
+ql/models/shortrate/onefactormodels/gsr.hpp,173,author note,mutable Array volsteptimesArray_; // FIXME this is redundant (just a copy of
+ql/models/shortrate/onefactormodels/markovfunctional.cpp,281,author note,// FIXME Here we should use a calculation date calendar ?
+ql/models/shortrate/onefactormodels/markovfunctional.cpp,952,author note,iborIdx->endOfMonth()); // FIXME Here we should use the calculation
+ql/models/shortrate/onefactormodels/markovfunctional.cpp,1111,author note,iborIdx->endOfMonth()); // FIXME Here we should use the calculation
+ql/models/shortrate/onefactormodels/markovfunctional.hpp,512,author note,mutable Array volsteptimesArray_; // FIXME this is redundant (just a copy of
+ql/models/shortrate/twofactormodels/g2.hpp,49,author note,\bug This class was not tested enough to guarantee
+ql/processes/gsrprocesscore.cpp,357,author note,return T_; // FIXME how to ensure that forward
+ql/processes/hybridhestonhullwhiteprocess.hpp,37,author note,\bug This class was not tested enough to guarantee
+ql/termstructures/volatility/equityfx/localvolsurface.hpp,43,author note,"\bug this class is untested, probably unreliable."
+ql/termstructures/volatility/swaption/swaptionvolcube.cpp,92,author note,// FIXME use a familyName-based index factory
+test-suite/array.cpp,276,repeated operand,a - a
+test-suite/array.cpp,279,repeated operand,get_array() - get_array()
+test-suite/array.cpp,321,repeated operand,a / a
+test-suite/array.cpp,324,repeated operand,get_array() / get_array()
+test-suite/array.cpp,331,repeated operand,1.1 / 1.1
+test-suite/array.cpp,332,repeated operand,1.1 / 1.1
+test-suite/cms.cpp,208,author note,// FIXME
+test-suite/cms.cpp,267,author note,// FIXME
+test-suite/cms.cpp,331,author note,// FIXME
+test-suite/cms_normal.cpp,235,author note,// FIXME
+test-suite/cms_normal.cpp,290,author note,// FIXME
+test-suite/cms_normal.cpp,353,author note,// FIXME
+test-suite/matrices.cpp,822,repeated operand,m - m
+test-suite/matrices.cpp,825,repeated operand,get_matrix() - get_matrix()

@@ -1,0 +1,97 @@
+Finding,Case,Actual,Reference,Absolute tolerance,Result
+R1,CIR side=1 t=0.0027397260273972603 K=0.8,0.0,0.1609218042227547,1e-09,different
+R1,CIR side=-1 t=0.0027397260273972603 K=0.8,-0.1609218042227547,0.0,1e-09,different
+R1,CIR side=1 t=0.0027397260273972603 K=0.96,0.0,0.0009854533882710514,1e-09,different
+R1,CIR side=-1 t=0.0027397260273972603 K=0.96,-0.0009393375083653899,4.611587990566157e-05,1e-09,different
+R1,CIR side=1 t=0.019230769230769232 K=0.8,0.0,0.1614492854080808,1e-09,different
+R1,CIR side=-1 t=0.019230769230769232 K=0.8,-0.1614492854080808,0.0,1e-09,different
+R1,CIR side=1 t=0.019230769230769232 K=0.96,0.0018418064506843246,0.0018418064506783294,1e-09,match
+R1,CIR side=-1 t=0.019230769230769232 K=0.96,0.00026949151992761156,0.00026949151992161635,1e-09,match
+R1,CIR side=1 t=0.08333333333333333 K=0.8,0.16349633513266648,0.16349633513287898,1e-09,match
+R1,CIR side=-1 t=0.08333333333333333 K=0.8,-2.1249668691325496e-13,0.0,1e-09,match
+R1,CIR side=1 t=0.08333333333333333 K=0.96,0.004386459381675589,0.004386459381693353,1e-09,match
+R1,CIR side=-1 t=0.08333333333333333 K=0.96,0.0003576847811610495,0.0003576847811788131,1e-09,match
+R1,CIR side=1 t=0.5 K=0.8,0.17666976105540466,0.17666976105533783,1e-09,match
+R1,CIR side=-1 t=0.5 K=0.8,6.683542608243442e-14,0.0,1e-09,match
+R1,CIR side=1 t=0.5 K=0.96,0.01983934978676205,0.019839349786810123,1e-09,match
+R1,CIR side=-1 t=0.5 K=0.96,2.4640792969377046e-06,2.4640793450103615e-06,1e-09,match
+R1,"ncx2(2,2000) at 2002",0.0,0.5044587313580549,1e-10,different
+R1,Extended CIR put,-0.1608771055814722,0.0,1e-10,different
+R2,CIR same date,nan,0.19216682755894032,1e-11,different
+R3,Feller invalid accepted,1.0,0.0,1e-11,different
+R3,Feller valid accepted,0.0,1.0,1e-11,different
+R4,CIR diffusion,0.1,0.020000000000000004,1e-11,different
+R4,CIR variance 0.040000,0.0003147754722298933,0.0002528482235314231,1e-11,different
+R4,CIR variance 0.090000,0.0003147754722298933,0.0004914994420726143,1e-11,different
+R4,CIR zero step,nan,0.04,1e-11,different
+R4,CIR zero vol,nan,0.04,1e-11,different
+R5,CIR tree 50,0.8154494606070797,0.8161259826466926,0.0001,different
+R5,CIR tree 100,0.8143529716886273,0.8161259826466926,0.0001,different
+R5,CIR tree 200,0.8138053609315918,0.8161259826466926,0.0001,different
+R5,CIR tree 400,0.8135325711651359,0.8161259826466926,0.0001,different
+R5,CIR tree 800,0.8133963744918223,0.8161259826466926,0.0001,different
+R6,G2Process instantaneous cov XY,5e-05,0.00015,1e-10,different
+R6,G2Process instantaneous var Y,0.0006999999999999998,0.0009,1e-10,different
+control,G2Process finite step cov XY,0.00012362998273663525,0.00012362998273663522,1e-10,match
+R6,G2ForwardProcess instantaneous cov XY,5e-05,0.00015,1e-10,different
+R6,G2ForwardProcess instantaneous var Y,0.0006999999999999998,0.0009,1e-10,different
+control,G2ForwardProcess finite step cov XY,0.00012362998273663525,0.00012362998273663522,1e-10,match
+R7,HullWhiteProcess drift t=1 a=0,nan,0.0001,1e-07,different
+R7,HullWhiteForwardProcess drift t=1 a=0,nan,-0.0001,1e-07,different
+R1,Heston exact variance median daily,"root not bracketed: f[2.5632e+33,5.12639e+33] -> [-5.000000e-01,-5.000000e-01]",0.039990118238625645,1e-08,exception
+R8,Bates zero intensity spot,lambda must be positive,100.00494730040208,1e-10,exception
+O1,Normal put s=0,9.5,0.0,1e-10,different
+O1,Normal put forward delta s=0,0.95,0.0,1e-10,different
+O1,Normal put s=1,9.5,7.100832241865252e-25,1e-10,different
+O1,Normal put forward delta s=1,0.95,-7.238860372952445e-24,1e-10,different
+O1,Normal put s=10,0.7914969705830208,0.7914969705830197,1e-10,match
+O1,Normal put forward delta s=10,-0.1507224912348841,-0.1507224912348842,1e-10,match
+O2,Normal cash side=1,7.579903327627221,4.75,1e-10,different
+O2,Normal asset side=1,7.579903327627221,55.07990332762722,1e-10,different
+O2,Normal gap side=1,7.579903327627221,2.829903327627222,1e-10,different
+O2,Normal cash side=-1,7.579903327627221,4.75,1e-10,different
+O2,Normal asset side=-1,7.579903327627221,39.92009667237277,1e-10,different
+O2,Normal gap side=-1,7.579903327627221,12.329903327627221,1e-10,different
+O3,BlackCalculator volga t=0.25,114.17779521831024,57.08889761146806,1e-07,different
+O3,BlackCalculator volga t=1,38.3244194544732,38.324419454838214,1e-07,match
+O3,BlackCalculator volga t=4,3.176530255401103,6.353060513220043,1e-07,different
+O3,BachelierCalculator volga t=0.25,0.020516567275011464,0.010258283636068594,1e-07,different
+O4,Normal vanna t=0.25,-0.010798193302637612,-0.01025828363847986,1e-10,different
+O3,BachelierCalculator volga t=1,0.022987218829318617,0.022987218830650136,1e-07,match
+O4,Normal vanna t=1,-0.024197072451914336,-0.02298721882912358,1e-10,different
+O3,BachelierCalculator volga t=4,0.008361551510652113,0.016723103024030017,1e-07,different
+O4,Normal vanna t=4,-0.017603266338214976,-0.01672310302125446,1e-10,different
+O5,Black zero vol OTM put deltaForward,0.95,0.0,1e-10,different
+O5,Black zero vol OTM put strikeSensitivity,-0.95,0.0,1e-10,different
+O5,Black zero vol OTM put rho,104.5,0.0,1e-10,different
+O5,Black zero vol OTM put dividendRho,-104.5,0.0,1e-10,different
+O6,Black K=0 vega,nan,0.0,1e-10,different
+O6,Black K=0 strikeSensitivity,nan,-0.95,1e-10,different
+O6,Black K=0 strikeGamma,nan,0.0,1e-10,different
+O7,Black put cash probability,0.6467463084719371,0.35325369152806285,1e-10,different
+O7,Black put asset probability,0.7178785617145782,0.2821214382854218,1e-10,different
+O8,Black IV side=1 limit=12,0.19999999999999998,0.2,2e-10,match
+O8,Black IV side=1 limit=100,0.19999999999999998,0.2,2e-10,match
+O8,Black IV side=-1 limit=12,maximum number of function evaluations (12) exceeded,0.2,2e-10,exception
+O8,Black IV side=-1 limit=100,0.1999999999188134,0.2,2e-10,match
+O9,cash vanna T=1,0.17420190661124169,-0.6281992785694968,1e-07,different
+O9,cash volga T=1,-11.047989245479176,73.07671211531641,1e-07,different
+O9,asset vanna T=1,1.1377292908060113,-6.886282561069379,1e-07,different
+O9,asset volga T=1,-72.15547300031855,769.0915405973442,1e-07,different
+O9,gap vanna T=1,-0.7784916819176472,0.02390950314179463,1e-07,different
+O9,gap volga T=1,49.37240869995238,-34.752292663142725,1e-07,different
+O7,European put ITM 0,1.0,0.0,1e-10,different
+O5,European put delta 0,1.0,0.0,1e-10,different
+control,European put price 0,0.0,0.0,1e-10,match
+O7,European put ITM 0.2,0.6467463084719371,0.35325369152806285,1e-10,different
+O5,European put delta 0.2,-0.282121438285422,-0.2821214382854218,1e-10,match
+control,European put price 0.2,4.292010941409892,4.292010941409892,1e-10,match
+M1,Student density at zero df=20,0.39398858571150264,0.3939885857114327,1e-10,match
+M1,Student density at zero df=342,0.0,0.39865076290461426,1e-10,different
+M1,Student density at zero df=400,nan,0.3986930196378829,1e-10,different
+M2,Poisson median mu=10,10.0,10.0,1e-10,match
+M2,Poisson median mu=150,142.0,150.0,1e-10,different
+M2,Poisson median mu=200,134.0,200.0,1e-10,different
+M2,Poisson median mu=500,115.0,500.0,1e-10,different
+M3,Gamma CDF shape=1000 x=1000,too few iterations,0.5042052441802155,1e-06,exception
+M3,Poisson CDF mu=1000 k=1000,accuracy not reached,0.508409367168506,1e-06,exception

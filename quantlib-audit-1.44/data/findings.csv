@@ -1,0 +1,26 @@
+﻿ID,Priority,Observation,Locations
+R1,High,Negative CIR bond option prices,ql/math/distributions/chisquaredistribution.cpp:33-89 | ql/models/shortrate/onefactormodels/coxingersollross.cpp:76-123 | ql/models/shortrate/onefactormodels/extendedcoxingersollross.cpp:62-106 | ql/processes/hestonprocess.cpp:385-399 | ql/processes/hestonprocess.cpp:509-518
+R2,Medium,Bond and option mature together,ql/models/shortrate/onefactormodels/coxingersollross.cpp:102-118
+R3,High,The CIR calibration constraint uses stale parameters,ql/models/shortrate/onefactormodels/coxingersollross.cpp:26-54 | ql/models/model.hpp:157-183
+R4,High,CIR diffusion and conditional variance disagree with the process,ql/processes/coxingersollrossprocess.hpp:32-42 | ql/processes/coxingersollrossprocess.hpp:94-119 | ql/processes/coxingersollrossprocess.cpp:32-38
+R5,High,CIR tree has a structural variance mismatch,ql/models/shortrate/onefactormodels/coxingersollross.cpp:125-133 | ql/methods/lattices/trinomialtree.hpp:33-39 | ql/methods/lattices/trinomialtree.cpp:45-77
+R6,High,G2 instantaneous covariance uses the wrong factor volatility,ql/processes/g2process.cpp:61-74 | ql/processes/g2process.cpp:201-207
+R7,Medium,Hull–White zero mean reversion,ql/processes/hullwhiteprocess.cpp:29-45 | ql/processes/hullwhiteprocess.cpp:94-101
+R8,Medium,Bates cannot switch jumps off,ql/processes/batesprocess.cpp:45-61
+O1,High,A Bachelier put becomes a call,ql/pricingengines/bacheliercalculator.cpp:99-115 | ql/pricingengines/bacheliercalculator.cpp:169-212
+O2,High,Bachelier ignores nonvanilla payoff terms,ql/pricingengines/bacheliercalculator.cpp:121-188
+O3,High,Volga is scaled by 1/√T,ql/pricingengines/blackcalculator.cpp:511-522 | ql/pricingengines/bacheliercalculator.cpp:361-367
+O4,Medium,Bachelier vanna omits discounting,ql/pricingengines/bacheliercalculator.cpp:350-358
+O5,High,Zero-volatility Black put has positive delta,ql/pricingengines/blackcalculator.cpp:207-275 | ql/pricingengines/blackcalculator.cpp:430-458 | ql/pricingengines/vanilla/analyticeuropeanengine.cpp:69-105
+O6,Medium,Zero strike produces NaN Greeks,ql/pricingengines/blackcalculator.cpp:371-388 | ql/pricingengines/blackcalculator.cpp:460-490
+O7,Convention,Put ITM probabilities report the upper tail,ql/pricingengines/blackcalculator.hpp:86-96 | ql/pricingengines/blackcalculator.hpp:129-135 | ql/pricingengines/blackformula.cpp:571-630
+O8,Medium,Put implied-volatility solver uses a negative slope,ql/pricingengines/blackformula.cpp:369-378 | ql/math/solvers1d/newtonsafe.hpp:76-108
+O9,High,Black digital and gap vanna and volga use vanilla identities,ql/pricingengines/blackcalculator.cpp:494-522
+M1,High,Student density overflows,ql/math/distributions/studenttdistribution.cpp:29-37
+M2,High,Poisson quantiles can decrease as the mean rises,ql/math/distributions/poissondistribution.hpp:116-138
+M3,Limit,Iteration caps in gamma and Poisson CDFs,ql/math/distributions/gammadistribution.cpp:24-61 | ql/math/distributions/poissondistribution.hpp:65-67 | ql/math/incompletegamma.cpp:52-69 | ql/math/incompletegamma.hpp:40-50
+C1,High,Negative-parameter Clayton violates probability bounds,ql/math/copulas/claytoncopula.cpp:29-44
+C2,Medium,Four copulas fail on boundaries,ql/math/copulas/alimikhailhaqcopula.cpp:32-38 | ql/math/copulas/galamboscopula.cpp:32-39 | ql/math/copulas/gaussiancopula.cpp:31-37 | ql/math/copulas/huslerreisscopula.cpp:33-40
+C3,High,Frank loses finite probabilities at strong dependence,ql/math/copulas/frankcopula.cpp:31-38
+C4,Limit,Plackett loses precision near independence,ql/math/copulas/plackettcopula.cpp:34-41
+C5,Validation,Marshall–Olkin accepts invalid parameters,ql/math/copulas/marshallolkincopula.cpp:26-41

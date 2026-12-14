@@ -1,0 +1,11 @@
+Changed case,Original,Diagnostic build
+CIR call,0,0.1609218042227547
+CIR put,-0.1609218042227547,0
+CIR same date,-nan(ind),nan
+Extended CIR put,-0.1608771055814722,0
+Noncentral CDF,0,0.5044587313580549
+Student density,-nan(ind),0.3986930196379292
+Bachelier vanna,-0.008801633169107488,-0.008361551510652113
+Bachelier volga,0.008361551510652113,0.01672310302130423
+Black volga,3.176530255401103,6.353060510802206
+Put IV,maximum number of function evaluations (12) exceeded,0.2

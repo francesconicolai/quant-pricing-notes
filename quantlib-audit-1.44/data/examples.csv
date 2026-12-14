@@ -1,0 +1,21 @@
+Example,Exit code,Output bytes,NaN or Inf tokens
+AsianOption,0,1621,0
+BasketLosses,0,415,0
+BermudanSwaption,0,2191,0
+Bonds,0,715,0
+CallableBonds,0,733,0
+CDS,0,3248,0
+ConvertibleBonds,0,979,0
+CVAIRS,0,335,0
+DiscreteHedging,0,427,0
+EquityOption,0,1919,0
+FittedBondCurve,0,9237,0
+FRA,0,2684,0
+Gaussian1dModels,0,17939,0
+GlobalOptimizer,0,6584,0
+LatentModel,0,807,0
+MarketModels,0,32511,0
+MulticurveBootstrapping,0,1622,0
+MultidimIntegral,0,66,0
+Replication,0,2227,0
+Repo,0,823,0
