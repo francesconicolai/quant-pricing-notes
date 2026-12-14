@@ -1,0 +1,6 @@
+name = "spxvix"
+version = "0.1.0"
+defaultTargets = ["SpxVix"]
+
+[[lean_lib]]
+name = "SpxVix"

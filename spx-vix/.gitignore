@@ -1,0 +1,22 @@
+# Keep inputs and client-level results out of source control.
+private/
+local/
+*.parquet
+*.cbm
+*.pem
+*.pkl
+*.db
+*.bin
+*.zip
+*.xlsx
+.env*
+.ruff_cache/
+.coverage
+catboost_info/
+*.csv
+!data/pricing_errors.csv
+!data/hedge_errors.csv
+!data/execution_summary.csv
+!data/coverage.csv
+*.json
+!lean/lake-manifest.json

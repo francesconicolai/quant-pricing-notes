@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spx-vix"
+version = "0.1.0"
+description = "Linked SPX and VIX monthly calibration, quote reconstruction, and hedge replay"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0,<3",
+  "scipy>=1.14,<2",
+  "pandas>=2.2,<3",
+  "clarabel>=0.11,<0.12",
+  "threadpoolctl>=3.5,<4",
+  "tzdata>=2024.1"
+]
+
+[project.optional-dependencies]
+learn = ["catboost>=1.2.8,<2"]
+test = ["pytest>=8,<10", "catboost>=1.2.8,<2", "ruff>=0.9,<1"]
+
+[project.scripts]
+spx-vix = "spx_vix.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["spx_vix*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
