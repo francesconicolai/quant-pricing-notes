@@ -35,6 +35,49 @@ class Extreme:
         return self.objective - self.lower
 
 
+def refine_support(law, trigger, strike, proxy, book):
+    """Add quote nodes, payoff kinks and both sides of each interior barrier.
+
+    A call's strike is a kink. An SPX trigger is discontinuous, so a
+    single new point on one side can miss most of the sensitivity. Keep
+    all initial nodes. Put the outer test points one basis point either
+    side of the trigger, and include its at-or-above boundary.
+    """
+    from .portfolio import TRIGGERED
+
+    w = law.w
+    x, v, y = (
+        np.unique(np.r_[g, s.k / (s.f if s.kind != "V" else 1.0)]) if s.kind != "X" or proxy else g
+        for g, s in zip(law.grids, w.legs, strict=True)
+    )
+    if book is None:
+        levels = [trigger]
+        v_calls = [strike]
+        spx_options = []
+    else:
+        levels = []
+        v_calls = []
+        spx_options = []
+        for leg in book.legs:
+            if leg.product in TRIGGERED:
+                a = leg.barrier / w.x.f
+                if a * w.x.f < leg.barrier:
+                    a = np.nextafter(a, np.inf)
+                levels.append(a)
+            if leg.product.startswith("VIX_"):
+                v_calls.append(leg.strike)
+            else:
+                spx_options.append(leg.strike / w.y.f)
+
+    def add(grid, levels):
+        values = np.asarray(levels, float)
+        inside = values[(values > grid[0]) & (values < grid[-1])]
+        return np.unique(np.r_[grid, inside])
+
+    extra = [a * s for a in levels if x[0] < a <= x[-1] for s in (1.0 - 1.0e-4, 1.0, 1.0 + 1.0e-4)]
+    return add(x, extra), add(v, v_calls), add(y, spx_options)
+
+
 class Master:
     """Sparse LP of mixtures of conditional distributions.
 
@@ -52,12 +95,7 @@ class Master:
         self.book = book is not None
         self.reference = hybrid(law, trigger, strike)["premium"] if book is None else book.pv(law)
         self.unit = 1.0 if book is None else book.unit
-        self.grids = tuple(
-            np.unique(np.r_[g, s.k / (s.f if s.kind != "V" else 1.0)])
-            if refine and (s.kind != "X" or proxy)
-            else g
-            for g, s in zip(law.grids, w.legs, strict=True)
-        )
+        self.grids = refine_support(law, trigger, strike, proxy, book) if refine else law.grids
         x, v, y = self.grids
         self.nm = sum(map(len, self.grids))
         self.poly = p = Polygon(self.grids, TAU)

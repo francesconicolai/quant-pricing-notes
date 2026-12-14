@@ -199,7 +199,17 @@ def comparisons(frame, hedges=False, block=10):
     others = (
         ("smile", "matched_smile", "delta", "cost_smile", "historical")
         if hedges
-        else ("linear_iv", "rounded_iv", "limited_iv", "pchip_iv", "quadratic_iv", "rounded_cubic")
+        else (
+            "linear_iv",
+            "rounded_iv",
+            "limited_iv",
+            "pchip_iv",
+            "quadratic_iv",
+            "rounded_cubic",
+            "same_close",
+            "raw",
+            "standalone",
+        )
     )
     for key, g in frame.groupby(group):
         g = g.sort_values("date")

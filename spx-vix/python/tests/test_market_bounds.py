@@ -242,6 +242,45 @@ def test_supporting_quote_values_for_hybrid(proxy):
             assert (1 if edge == "low" else -1) * term["tighter_half"] >= 0
 
 
+@pytest.mark.parametrize("proxy", [False, True])
+def test_refine_trigger_boundary_and_payoff_strikes_against_enumeration(proxy):
+    from spx_vix.portfolio import Book, Leg
+
+    law = expanded()
+    book = Book(
+        (
+            Leg("VIX_CALL_BELOW", -2, 21.5, 0.993),
+            Leg("VIX_CALL_AT_OR_ABOVE", 1, 21.5, 0.993),
+            Leg("SPX_PUT", 4, 1.035),
+        )
+    )
+    before = envelope(law, proxy=proxy, book=book).summary
+    result = envelope(law, proxy=proxy, book=book, refine=True, explain=True)
+    x, v, y = result.low.grids
+    assert 0.993 in x and 0.993 * 0.9999 in x and 0.993 * 1.0001 in x
+    assert 21.5 in v and 1.035 in y
+    assert result.summary["widening_used"] == before["widening_used"] == 0
+    assert result.summary["low"] <= before["low"] + 0.01
+    assert result.summary["high"] >= before["high"] - 0.01
+
+    def f(x, v, y):
+        return 100 * (
+            np.where(x < 0.993, -2.0, 1.0) * np.maximum(v - 21.5, 0.0)
+            + 4.0 * np.maximum(1.035 - y, 0.0)
+        )
+
+    expected = direct(result.low, proxy, 1.0, 21.0, custom=f)
+    np.testing.assert_allclose([result.summary["low"], result.summary["high"]], expected, atol=0.02)
+
+
+def test_refine_adds_both_sides_of_an_unquoted_trigger():
+    law = expanded()
+    a = envelope(law, 0.972, 22.0, refine=True)
+    assert 0.972 in a.high.grids[0] and 22.0 in a.high.grids[1]
+    expected = direct(a.high, False, 0.972, 22.0)
+    np.testing.assert_allclose([a.summary["low"], a.summary["high"]], expected, atol=2.0e-5)
+
+
 def test_grid_refinement_and_bad_inputs():
     law = expanded()
     s = law.w.v

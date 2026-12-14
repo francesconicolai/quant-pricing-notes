@@ -86,6 +86,33 @@ def price_diagnostics(df):
     return rows
 
 
+def _same_cases(df):
+    """The two estimators may differ. All common controls must match day by day."""
+    history = df[df["sample"].str.startswith("history_")].copy()
+    if history.empty:
+        return
+    if "same_close" not in df or not df["same_close"].notna().equals(
+        df["sample"].str.startswith("history_")
+    ):
+        raise ValueError("Missing or unexpected alternate estimate")
+    keys = ["sample", "date", "asset"]
+    history["sample"] = history["sample"].str.replace(r"^history_", "peers_", regex=True)
+    a = history.set_index(keys).sort_index()
+    b = df[df["sample"].isin(set(history["sample"]))].set_index(keys).sort_index()
+    fields = [
+        f
+        for f in df
+        if f in ["count", "mean_half", "quadratic_iv", "pchip_iv", "limited_iv"]
+        or f.startswith(("linear_iv", "rounded_iv", "rounded_cubic"))
+    ]
+    if (
+        not a.index.equals(b.index)
+        or not np.allclose(a.same_close, b.model, rtol=2.0e-8, atol=1.0e-9)
+        or not np.allclose(a[fields], b[fields], rtol=2.0e-8, atol=1.0e-9)
+    ):
+        raise ValueError("The history and same-close estimates have different controls")
+
+
 def audit(pricing, hedge, execution, coverage):
     """Reconcile paired values, dates, charges, lot counts and scheduled starts.
 
@@ -104,9 +131,14 @@ def audit(pricing, hedge, execution, coverage):
     ):
         raise ValueError("Expected both markets at each pricing date")
     _nonnegative(pricing, ["model", "linear_iv"])
-    optional = [x for x in ("pchip_iv", "quadratic_iv", "rounded_cubic") if x in pricing]
+    optional = [
+        x
+        for x in ("pchip_iv", "quadratic_iv", "rounded_cubic", "same_close", "raw", "standalone")
+        if x in pricing
+    ]
     _check_values(pricing, ["sample", "asset"], ["limited_iv", "rounded_iv", *optional])
     _price_ranges(pricing)
+    _same_cases(pricing)
     _nonnegative(hedge, ["full", "smile", "matched_smile"])
     _check_values(hedge, ["sample"], RULES)
 

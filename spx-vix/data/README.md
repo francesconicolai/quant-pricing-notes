@@ -7,6 +7,7 @@ From [python/](../python/README.md), run the comparison directly.
 ```bash
 spx-vix evidence ../data --sample single_2025 blocks_2025 single_exchange
 spx-vix evidence ../data --sample peers_single_2025 peers_blocks_exchange
+spx-vix evidence ../data --sample history_single_2025 history_blocks_2025 history_single_exchange
 spx-vix evidence ../data --sample single_clip10_2025 single_clip25_2025
 spx-vix evidence ../data --sample diversified_modern_simultaneous diversified_modern_base --influence
 spx-vix evidence ../data --sample complete_earlier_base complete_earlier_thin complete_earlier_late
@@ -75,6 +76,21 @@ The [single-close estimator](../python/spx_vix/peers.py) needs no price history.
 | `peers_blocks_exchange` | 5 | 2,097 / 245 | 20.6% / 9.3% | 9.4% / 1.3% | 8.3% / −11.5% |
 
 Both masks now target the near monthly pair. All 170 dates completed. The loader rejects malformed pairs before making folds, which changes the strike counts slightly. The five files are the October 2025 starting file and the four subsequent public training checks. The stronger `rounded_cubic` benchmark fits up to eleven neighbors, then rounds and projects. The 2025 single-strike intervals against linear IV are [14.4, 19.7]% for SPX and [4.6, 9.4]% for VIX. Neither market meets the 5% rule against rounded cubic. On the five exchange dates, VIX single-strike error rises even against linear IV.
+
+### All methods on identical strikes
+
+The earlier training comparison and the single-close comparison use slightly different import filters and block maturities. To isolate the estimator, apply the 2017–24 weights again to the exact near-expiry contracts, masks and filters in the `peers_` rows. The [audit](../python/spx_vix/evidence.py) pairs every daily series and checks that the count, average half-spread and all common control errors agree. This follow-up uses the same dates a second time. It supplies no new independent observations.
+
+| Sample | Gain vs linear IV, SPX / VIX | vs rounded IV | vs rounded cubic | vs single-close fit |
+| --- | ---: | ---: | ---: | ---: |
+| `history_single_2025` | 20.3% / 15.3% | 12.0% / 10.4% | 5.5% / 10.9% | 4.0% / 9.0% |
+| `history_blocks_2025` | 20.0% / 26.6% | 13.6% / 24.7% | 6.3% / 9.4% | 2.0% / 12.0% |
+| `history_single_exchange` | 18.4% / 8.8% | 3.3% / 2.8% | 0.7% / 5.4% | −3.7% / 9.7% |
+| `history_blocks_exchange` | 15.7% / 21.0% | 3.8% / 14.1% | 2.7% / 3.0% | −6.1% / 13.0% |
+
+Against rounded cubic on 165 dates the single-strike 95% intervals are [4.3, 7.0]% and [8.4, 13.3]%. The three-strike intervals are [5.5, 7.4]% and [6.6, 12.5]%. In the five exchange files the single-close estimator gives lower SPX error than the longer training fit. The two estimators also use different features and fitting methods.
+
+**Where does the gain enter?** `raw` is the estimated premium before rounding and projection. `standalone` fits each smile separately. On the 165 dates the final joint fit improved on the raw single-strike estimate by 1.1% for SPX and 1.5% for VIX. With three-strike gaps SPX got 1.1% worse. The difference from `standalone` was below 0.000001% in each case. The historical estimator does the work on vanilla marks. Dependence constrains payoffs on both indices.
 
 ### Is the improvement large compared with the spread?
 
@@ -226,6 +242,22 @@ The check uses the 16:00 New York exchange file on December 14 and keeps this da
 * **Separate stress comparison.** Cross the 10, 20, 30, 40 and 50 delta targets in each market. The primary comparison uses 20 short puts, 100 short calls and the usual limits. Evaluate the protected hedge against simple and matched smile. All 25 combinations share a single move. No pooling, standard errors or claim that all books could trade together.
 
 The 30 original requests were tied to the plan saved at 16:15 UTC. Their private CSV has SHA-256 `981265926b3e13263f428aa4022bf126ffd2376b3fd84be5100377b677babc42`. The 18:43 UTC stress plan includes 3,640 requests, SHA-256 `fea1a6bfa00d29fd4aacfde622e73a8c8d623118c4c3e7978c3e8324883c9d8d`. They include controls and reconciliation cases. None were routed to a broker.
+
+### A four-leg valuation example
+
+Take an illustrative book of January 20, 2027 VIX and February 19, 2027 SPX options. Use the same positions, strikes and barriers at both closes. The triggered contracts are hypothetical. No quoted hybrid trade or hedge enters this example.
+
+```csv
+product,quantity,strike,barrier
+VIX_CALL_BELOW,-30,23,6800
+VIX_CALL,12,23,
+VIX_CALL_BELOW,20,21,6600
+SPX_PUT,5,6500,
+```
+
+At the December 11 regular close the reference value was **$45,537**. Keeping the three fitted smiles fixed gave $42,886 to $47,671. Allowing the two listed smiles to move within bid and ask gave $39,048 to $48,214 on the original grid. The refined support gave $38,984 to $48,214. Adding the interpolated early SPX constraints gave $39,917 to $48,151 on the original grid and $38,999 to $48,157 after refinement. Neither calculation required widening the bands. Grid choice alone moved one of the limits by more than $900.
+
+To check two closes, supply the [two snapshots and these positions](../python/README.md#explain-a-change-in-mark), use `--expiry 2027-01-20 --since 2026-12-11 --date 2026-12-14 --bounds --market-bounds both`, and repeat with `--refine`. The fixed-smile test always uses the fitted support. The refined test adds all constrained strikes, the interior payoff strikes and both sides of the two barriers.
 
 ## Reading the statistics
 

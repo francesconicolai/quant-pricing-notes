@@ -56,6 +56,22 @@ def _show(report):
             f"{d['date']}   VIX {d['vix_expiry']}   SPX {d['spx_expiry']}   signed value USD {d['pv']:,.2f}"
         )
         _table(d["legs"], "product quantity strike barrier unit pv")
+        if "mark_change" in d:
+            change = d["mark_change"]
+            print(
+                "Change in mark since",
+                change["start"],
+                "in USD with the same contracts. No hedge trades or financing.",
+            )
+            _table(change["legs"], "leg product first last change vanilla probability dependence")
+            print("Whole book")
+            _table([change["totals"]], "first last change vanilla probability dependence")
+            if change["intervals"]:
+                print("Limits on mark change, allowing separate laws at the two dates")
+                _table(
+                    change["intervals"],
+                    "scope low reference high direction first_widening last_widening reference_feasible",
+                )
         print("Joint revaluation in USD with unchanged time to expiry")
         _table(d["scenarios"])
         if "fixed_marginals" in d:
@@ -242,6 +258,51 @@ def _pricing(result, args, trigger=0.95, strike=25.0, book=None):
             for proxy in scopes[args.market_bounds]
         ]
     return report
+
+
+def _book(panel, args):
+    holdings = portfolio.Book.from_frame(pd.read_csv(args.positions))
+    end = session(args.date)
+    day = panel[panel.date.eq(end)]
+    prior = None
+    expiry = args.expiry
+    if args.earlier_options is not None and args.since is None:
+        raise ValueError("--earlier-options requires --since")
+    if args.since is not None:
+        start = session(args.since)
+        if start >= end:
+            raise ValueError("Use an earlier observation for --since")
+        previous = quotes(pd.read_csv(args.earlier_options)) if args.earlier_options else panel
+        prev = previous[previous.date.eq(start)]
+        if (
+            prev.empty
+            or day.empty
+            or set(prev.minute) != set(day.minute)
+            or prev.minute.nunique() != 1
+        ):
+            raise ValueError("Provide both dates at the same New York marking time")
+        prior = value(prev, expiry, rho=args.rho)
+        # Select using the first date, and hold that pair through the second.
+        expiry = prior.law.w.expiry
+    result = value(day, expiry, rho=args.rho)
+    report = _pricing(result, args, book=holdings)
+    if prior is not None:
+        from .change import explain, interval
+
+        change = explain(prior.law, result.law, holdings)
+        limits = []
+        if "fixed_marginals" in report:
+            from .dependence import envelope as fixed_range
+
+            b = fixed_range(prior.law, holdings).summary
+            limits.append(interval(b, report["fixed_marginals"], "fixed"))
+        for bound in report.get("quote_bands", []):
+            from .market_bounds import envelope
+
+            b = envelope(prior.law, book=holdings, proxy=bound["proxy"], refine=args.refine).summary
+            limits.append(interval(b, bound, "proxy" if bound["proxy"] else "listed"))
+        report["mark_change"] = dict(**change, intervals=limits)
+    return dict(portfolio=report)
 
 
 def _demo(args):
@@ -481,10 +542,7 @@ def run(args):
     if cmd in ("hedge", "replay"):
         return _risk(panel, args)
     if cmd == "book":
-        holdings = portfolio.Book.from_frame(pd.read_csv(args.positions))
-        day = panel[panel.date.eq(session(args.date))]
-        result = value(day, args.expiry, rho=args.rho)
-        return dict(portfolio=_pricing(result, args, book=holdings))
+        return _book(panel, args)
     models = Models.load(args.models) if args.models else None
     if cmd == "quote":
         day = panel[panel.date.eq(session(args.date))]
@@ -568,6 +626,12 @@ def parser():
     book.add_argument("positions", type=Path, help="CSV with product, quantity, strike and barrier")
     book.add_argument("--date", required=True)
     book.add_argument("--expiry", help="VIX monthly expiry")
+    book.add_argument(
+        "--since", help="Explain the change in mark from this earlier session without rolling"
+    )
+    book.add_argument(
+        "--earlier-options", type=Path, help="Earlier option CSV for --since if separate"
+    )
     book.add_argument("--rho", type=float, default=-0.72)
     book.add_argument("--equity", type=float, default=0.05, help="Absolute proportional SPX move")
     book.add_argument("--vol", type=float, default=1.0, help="Absolute VIX forward move in points")
@@ -700,7 +764,7 @@ def parser():
         cmd.add_argument(
             "--refine",
             action="store_true",
-            help="Insert all constrained strike locations into the support for market bounds",
+            help="Add constrained strikes, payoff kinks and both sides of SPX triggers to market bounds",
         )
     for cmd in (quote, score):
         cmd.add_argument(

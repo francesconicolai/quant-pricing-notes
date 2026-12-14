@@ -23,7 +23,7 @@ The product folders share a few conventions.
 | [`swaptions/`](swaptions/README.md) | When three valid swaption smiles ($S$, $L$, $F$) cannot coexist in any positive-bond model, a five-option `4.97 bp` arbitrage ticket, and sharp Bermudan bounds (`52.33` to `70.18 bp`) | `swaption_bounds` (4 tests) | Numeraire identities, five-leg hedge, counterexamples |
 | [`asian-seasoning/`](asian-seasoning/README.md) | Why two QuantLib 1.44 Asian engines overprice a seasoned call by `147.83%`, when a shifted smile still passes static checks, sharp error caps, a WTI strip threshold, and four related bounds | `asian_seasoning` (6 tests) | Rebooking, vanilla hedge, WTI threshold, SOFR collar, FX cut |
 | [`quantlib-audit-1.44/`](quantlib-audit-1.44/README.md) | 25 numerical and mathematical bugs in QuantLib 1.44 (14 high-priority, including negative CIR bond puts, Bachelier puts flipping into calls, and volga off by $1/\sqrt{T}$) | `quantlib_audit` (4 tests) | Violated no-arbitrage and covariance invariants |
-| [`spx-vix/`](spx-vix/README.md) | What two option chains tell us about a joint payoff, how to price missing strikes, and how much hedge risk survives trading costs and limited fills | `spx_vix` | Two joint laws with the same three vanilla smiles and opposite trigger prices |
+| [`spx-vix/`](spx-vix/README.md) | Valuing a VIX call with an SPX trigger. After a ten-lot turnover screen, missing-quote errors on 155 historical dates fall 17.6% for SPX and 15.6% for VIX vs linear IV. Costs can reverse the hedge ranking. | `spx_vix` | Two joint laws with matching smiles and different trigger prices |
 
 ## C++ implementations
 

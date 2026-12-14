@@ -21,7 +21,7 @@ spx-vix quote local/example/options.csv --date 2025-01-27 --spx 4800 --vix 23 --
 These are three different requests within the same calibration.
 
 * `--spx 4800` masks both sides of SPX strike 4,800 at the later monthly expiry. `--vix 23` does the same at the earlier VIX expiry. Each flag accepts several strikes. A target must lie between visible strikes. The output includes OTM premium, both rights, implied volatility, forward Greeks, individual feasible prices and any available hidden quote. The hidden quote is for evaluation.
-* `--trigger 0.95 --strike 23` specifies a separate **hybrid** paying the positive part of VIX minus 23 if SPX is strictly below 95% of its early forward. The price is in VIX points. `--bounds` fixes the fitted distributions. `--market-bounds listed` frees the distributions while requiring agreement with reliable listed quote bands. `proxy` also constrains the interpolated early SPX slice. `both` runs the two tests separately. Add `--refine` to insert all constrained strike locations on the support.
+* `--trigger 0.95 --strike 23` specifies a separate **hybrid** paying the positive part of VIX minus 23 if SPX is strictly below 95% of its early forward. The price is in VIX points. `--bounds` fixes the fitted distributions. `--market-bounds listed` frees the distributions while requiring agreement with reliable listed quote bands. `proxy` also constrains the interpolated early SPX slice. `both` runs the two tests separately. Add `--refine` to supplement the market-bound support with the constrained strikes, interior payoff kinks and nodes at and one basis point either side of each interior SPX trigger. This leaves the reference and fixed-smile fits unchanged.
 * `--expiry YYYY-MM-DD` selects the monthly VIX expiry. The pricing default is the eligible Wednesday nearest 30 days, 7 to 105 days ahead. The SPX expiry must be exactly 30 days later. Estimating early SPX requires usable smiles on both sides, no more than 36 days apart. Weeklies can supply that bracket. Holiday exceptions and VIX weeklies are outside this product.
 
 For the hybrid, `widening_low` and `widening_high` bracket the minimum feasible widening. A value of one adds one local half-spread on each side with a 0.005-point floor. If a relaxation was necessary, `widening_used` adds another 0.0001 half-spreads for numerical stability. `reference_widening` measures what the chosen fit itself needs. A nonzero minimum is a diagnostic conditional on the support, clocks, forward and input filters. Check those assumptions before treating a conflict as economically meaningful.
@@ -50,6 +50,26 @@ VIX_CALL_BELOW,-8,23,4650
 Use `--bounds` to measure dependence risk in dollars. Every fitted marginal is held fixed. The output `fixed_marginals` includes the reference, the lowest and highest values, a feasible distribution's value near each end, and leg contributions at those same two distributions. The `free_low` and `free_high` checks retain early SPX and VIX prices but drop the conditional restrictions on how the later SPX is linked. The signed book range must fit inside that wider interval. Vanilla inventory can shift the range but cannot reduce its width. Use `--market-bounds` to let the marginals move within quote bands. See the [fixed-smile solver](spx_vix/dependence.py) and [tests against unrestricted state enumeration](tests/test_dependence.py).
 
 The stress report moves spot and both SPX forwards proportionally. A VIX shock in **points** reweights VIX states exponentially within each early SPX row until the target forward is reached. It preserves the early SPX marginal and every conditional terminal kernel. This changes the late SPX distribution. The interaction is the simultaneous P&L less the two single-factor P&Ls. Unattainable stresses get an explicit failure reason. These are instantaneous sensitivity scenarios with fixed discounting. They contain no probability forecast, execution charge or passage of time.
+
+## Explain a change in mark
+
+```bash
+spx-vix book local/example/options.csv local/example/positions.csv --since 2025-01-27 --date 2025-01-28 --bounds --market-bounds listed
+```
+
+Use `--earlier-options PATH` if the first close is in a separate file. Use the same New York observation time for both dates. The program chooses the expiry pair at the first date or uses `--expiry`. The second valuation must have the same contracts. It cannot roll to a new pair.
+
+For a triggered call let $p$ be the risk-neutral probability of the event, $c$ the discounted vanilla call value and $d$ the discounted covariance of the event indicator and call payoff. Its value is $pc+d$. The [change in mark](spx_vix/change.py) has three additive parts per contract.
+
+| Column | Amount |
+| --- | --- |
+| `vanilla` | Average event probability times the change in vanilla value. Plain options contribute their full change here. |
+| `probability` | Average vanilla value times the change in event probability. |
+| `dependence` | Change in the discounted covariance. |
+
+This is an exact accounting identity for the two fitted models. The dependence term can move with either smile. It does not measure a pure correlation shock. The example book gains $4,066.69 in value, of which $4,050.42 comes from vanilla prices, $2.01 from trigger probabilities and $14.27 from the covariance. The components are rounded separately. These are changes in mark before hedge trades and financing.
+
+With `--bounds`, the lowest change is bounded below by the second low less the first high. The upper limit reverses the endpoints. With `--market-bounds` the same calculation allows feasible changes in the smiles. `both signs` requires **attainable** positive and negative differences, using the two dates' separate witness models. The endpoints may come from different models. The calculation does not claim a common stochastic path between closes. Check `reference_feasible`, both widening amounts and support sensitivity before using either interval.
 
 ## Work from a single close
 
@@ -146,6 +166,7 @@ The local receipt checks the proposal, market data, earlier turnover and positio
 spx-vix evidence ../data --sample single_2025 single_exchange complete_earlier_base complete_offset_base
 spx-vix evidence ../data --sample peers_single_2025 diversified_modern_simultaneous --influence
 spx-vix evidence ../data --sample complete_earlier_base --cost-scale 0 0.5 1 2
+spx-vix evidence ../data --sample history_single_2025 history_blocks_2025
 ```
 
 Omit `--sample` for all tests. Before selecting any rows this command checks the schedules, duplicate keys, paired errors, RMS amounts, fee totals and fill counts. Use `--influence` for the shares of total error and the range of gains after removing each date once. Premium reports show how often the estimate falls inside the spread and the average distance outside it. Add `--json` to include execution and coverage details. The offline check reproduces the statistics from aggregate error series. It cannot recover the private tapes required to reconstruct individual trades.

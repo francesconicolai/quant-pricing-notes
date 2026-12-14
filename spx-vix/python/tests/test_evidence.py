@@ -44,6 +44,26 @@ def test_published_measurements():
         assert not strong.clear
 
 
+def test_identical_masks_and_alternative_estimator():
+    data = [
+        pd.read_csv(DATA / f"{name}.csv")
+        for name in ("pricing_errors", "hedge_errors", "execution_summary", "coverage")
+    ]
+    p = data[0]
+    mask = p["sample"].eq("history_single_2025")
+    assert mask.sum() == 330
+    assert p.loc[mask, "count"].sum() == 70978
+    audit(*data)
+    index = p.index[mask][0]
+    p.loc[index, "same_close"] += 0.01
+    with pytest.raises(ValueError, match="different controls"):
+        audit(*data)
+    p.loc[index, "same_close"] -= 0.01
+    p.loc[index, "quadratic_iv"] += 0.01
+    with pytest.raises(ValueError, match="different controls"):
+        audit(*data)
+
+
 def test_check_full_sample_before_display():
     with pytest.raises(ValueError, match="Unknown samples"):
         check(DATA, samples=["not_a_test"])
