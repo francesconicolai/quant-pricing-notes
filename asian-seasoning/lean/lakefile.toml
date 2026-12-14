@@ -1,0 +1,6 @@
+name = "asian_seasoning"
+version = "0.1.0"
+defaultTargets = ["AsianSeasoning"]
+
+[[lean_lib]]
+name = "AsianSeasoning"

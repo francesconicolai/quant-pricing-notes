@@ -15,6 +15,7 @@ Each product lives in its own top-level subdirectory with a consistent layout:
 | --- | --- | --- | --- |
 | `autocalls/` | Sharp model-free bounds, $K + J + 2$ common support, and verifiable hedges for autocalls from finitely many option quotes | `autocalls_bounds` (`unittest`) | Core theorems + executable verifier (`lake build`) |
 | `swaptions/` | Three-smile swaption consistency, five-leg arbitrage certificates, and sharp midcurve/Bermudan bounds | `swaption_bounds` (`unittest`) | Numeraire identities, five-leg hedge, counterexamples (`lake build`) |
+| `asian-seasoning/` | Seasoned Asian option strike-lookup defect, horizontal smile translations, sharp error bounds, WTI static threshold, SOFR collar, and FX cut bounds | `asian_seasoning` (`unittest`) | Rebooking, vanilla hedge, WTI threshold, SOFR collar, FX cut (`lake build`) |
 
 ## Quick start
 
@@ -36,6 +37,15 @@ python -m swaption_bounds.cli verify
 python -m unittest discover -s tests -v
 
 # Swaptions: build Lean 4 proofs
+cd ../lean
+lake build
+
+# Asian seasoning: run checks and tests
+cd ../../asian-seasoning/python
+python -m asian_seasoning.cli check
+python -m unittest discover -s tests -v
+
+# Asian seasoning: build Lean 4 proofs
 cd ../lean
 lake build
 ```
