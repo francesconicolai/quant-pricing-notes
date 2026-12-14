@@ -243,6 +243,56 @@ The check uses the 16:00 New York exchange file on December 14 and keeps this da
 
 The 30 original requests were tied to the plan saved at 16:15 UTC. Their private CSV has SHA-256 `981265926b3e13263f428aa4022bf126ffd2376b3fd84be5100377b677babc42`. The 18:43 UTC stress plan includes 3,640 requests, SHA-256 `fea1a6bfa00d29fd4aacfde622e73a8c8d623118c4c3e7978c3e8324883c9d8d`. They include controls and reconciliation cases. None were routed to a broker.
 
+### What happened at the close
+
+The original rule reconstructed 450 SPX and 53 VIX premiums on the nearest pair. Against linear IV it saved **$0.35 per SPX contract and $0.035 per VIX contract** in average absolute midpoint error. Linear IV and the 2017–24 model each placed 449 of 450 SPX marks and 52 of 53 VIX marks inside the hidden spread. Rounded IV got all 53 VIX marks inside. The economic size of the difference matters.
+
+| Estimate | SPX MAE | VIX MAE | Gain vs linear IV, SPX / VIX | Gain vs rounded IV |
+| --- | ---: | ---: | ---: | ---: |
+| Linear IV | 0.040738 | 0.003272 | — | — |
+| Rounded and projected IV | 0.038412 | 0.002923 | — | — |
+| Trained on 2017–24 | 0.037277 | 0.002924 | 8.5% / 10.6% | 3.0% / −0.03% |
+| Trained on five earlier exchange files | 0.038470 | 0.002643 | 5.6% / 19.2% | −0.2% / 9.6% |
+| Trained on other expiries at this close | 0.036962 | 0.003007 | 9.3% / 8.1% | 3.8% / −2.9% |
+
+Against the rounded cubic, the 2017–24 fit gained 3.6% and 2.7%. Excluding quotes older than 60 seconds left all 450 SPX strikes and 52 VIX strikes. The VIX gain over linear IV fell to 9.0%, with a 3.3% loss to rounded IV. Hiding three adjacent strikes across all three monthly pairs gave 11.7% and 30.2% gains over linear IV on 1,214 and 152 strikes. As before, the fitted standalone smiles gave the same vanilla errors as the joint valuation.
+
+Run these from [python/](../python/README.md). The near-pair experiments use identical folds. The all-monthly block result uses `blocks_dec14`.
+
+```bash
+spx-vix evidence ../data --sample single_dec14 blocks_dec14 history_single_dec14 history_blocks_dec14
+spx-vix evidence ../data --sample exchange_fit_single_dec14 exchange_fit_blocks_dec14 peers_single_dec14 peers_blocks_dec14
+spx-vix evidence ../data --sample etf_dec14_short etf_dec14_small etf_dec14_insured
+```
+
+### How much did the hedge miss by?
+
+For the 25-delta book of 100 short puts and 500 short calls, **all five rules tied**. They shorted 25,000 SPY shares and bought ten January VX in the simulation. The unhedged change was −$151,323. Hedging left +$54,380 after $2,075 of costs. The hedge overshot. Doubling costs and halving limits gave −$49,146. Waiting until the next close left no time to trade.
+
+| 25-delta positions | Revaluation | Simple smile | Cost-aware smile | Delta |
+| --- | ---: | ---: | ---: | ---: |
+| Short 100 puts, short 500 calls | $54,380 | $54,380 | $54,380 | $54,380 |
+| Short 20 puts, short 100 calls | $14,388 | $15,999 | $15,999 | $11,715 |
+| Short 100 puts, long 500 calls | $56,842 | $56,842 | $56,842 | $46,590 |
+
+These are absolute net changes on the December 11 start. This first set uses paired shock revaluation without terminal protection. The CSV indexes each hedge by the start date. All client quotes come from the two regular closes.
+
+**Separate protected hedge.** Across the 25 delta combinations for 20 short puts and 100 short calls, the protected engine had **$9,741** of net RMS error. That is 35.3% lower than simple smile ($15,063), 10.1% lower than smile given the same protection ($10,840) and 7.3% lower than delta ($10,507). Revaluation without protection scored $12,538. With no hedge, the error was $44,114.
+
+The protected orders averaged 5,536 shares short and 7.8 VX long against 6,120 and ten for simple smile. Mean charges were $852 and $1,063. Both hedges overshot on all 25 combinations. Smaller positions helped on this move. The protected rule beat simple smile in all 25 cases, beat protected smile in 17 with eight ties and beat delta in 15. Those counts describe sensitivity to client strikes on **one date**. The requests were simulated separately, with no competition for liquidity across books.
+
+| Short puts / short calls | Protected | Simple smile | Protected smile | Protected with thin liquidity | Simple smile with thin liquidity |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 5 / 25 | $2,466 | $2,963 | $2,683 | $2,273 | $2,598 |
+| 10 / 50 | $4,845 | $5,883 | $5,363 | $4,460 | $7,155 |
+| 20 / 100 | $9,741 | $15,063 | $10,840 | $9,005 | $16,506 |
+| 50 / 250 | $23,477 | $41,291 | $26,483 | $34,380 | $40,655 |
+| 100 / 500 | $68,160 | $81,125 | $68,458 | $136,939 | $138,878 |
+
+With 20 short puts and **100 long calls**, the respective base errors were $7,970, $10,862 and $9,320. The table summarizes the separate stress run. The three `etf_dec14` series cover only the 25-delta clients. The stress combinations are kept out of the time series.
+
+**Data and timing.** We used the 16:00 [Cboe file](https://www.cboe.com/markets/us/options/market-statistics/product-data/proprietary-index-marking-prices) with the preceding Treasury curve. The file's SHA-256 is `aa1a5be163950df6b967de5a8484fe59074103fb55e3a2812d9a198a0c5e98d8`. For the exit, the [January VX settlement](https://www.cboe.com/markets/us/futures/market-statistics/settlement/futures/daily) and [SPY close](https://stockanalysis.com/etf/spy/history/) were available before the historical contract file updated. We used the [exchange's contract volume](https://www.cboe.com/tradable-products/vix/vix-futures) and reported SPY volume at 21:49 UTC. Both exceeded the 500 contracts and 25 million shares needed to reach the limits. Replacing both volumes with those thresholds left every simulated fill, charge and result unchanged. These were post-settlement counts. Closing depth and actual fills remain unknown.
+
 ### A four-leg valuation example
 
 Take an illustrative book of January 20, 2027 VIX and February 19, 2027 SPX options. Use the same positions, strikes and barriers at both closes. The triggered contracts are hypothetical. No quoted hybrid trade or hedge enters this example.
@@ -256,6 +306,8 @@ SPX_PUT,5,6500,
 ```
 
 At the December 11 regular close the reference value was **$45,537**. Keeping the three fitted smiles fixed gave $42,886 to $47,671. Allowing the two listed smiles to move within bid and ask gave $39,048 to $48,214 on the original grid. The refined support gave $38,984 to $48,214. Adding the interpolated early SPX constraints gave $39,917 to $48,151 on the original grid and $38,999 to $48,157 after refinement. Neither calculation required widening the bands. Grid choice alone moved one of the limits by more than $900.
+
+At the December 14 close the reference value rose to **$51,183**. Of the $5,647 change, $5,688 came from the values of the underlying vanilla options, −$171 from trigger probabilities and $130 from dependence. Holding each day's fitted smiles fixed, the possible changes ran from **+$295 to +$10,582**. On the refined grid the listed bid and ask constraints allowed **−$3,963 to +$15,072**. Adding the early SPX proxy narrowed that range to −$3,813 to +$15,009. Thus, even the sign of the gain depends on whether the desk treats the fitted smiles as exact. These are valuation ranges across separate calibrations at the two dates. They do not bound the proceeds of trading the book.
 
 To check two closes, supply the [two snapshots and these positions](../python/README.md#explain-a-change-in-mark), use `--expiry 2027-01-20 --since 2026-12-11 --date 2026-12-14 --bounds --market-bounds both`, and repeat with `--refine`. The fixed-smile test always uses the fitted support. The refined test adds all constrained strikes, the interior payoff strikes and both sides of the two barriers.
 

@@ -45,6 +45,8 @@ The [one-close version](data/README.md#how-far-can-one-chain-take-us) learns onl
 
 For hedges, the simple smile uses forward delta, time decay and volatility changes at the money and in the wing. The comparison charges it the same spreads, impact and fees as the engine. **[The 2013–19 win comes from execution costs](data/README.md#does-the-hedge-track-better-before-costs).** With the same trades and no charges, simple smile tracks more closely ($1,623 vs $2,819). Give it the same cost-aware sizing, allowance for partial fills and terminal stress, and its 2013–19 error is **$7,138**, better than the engine. The shifted-start improvement over simple smile is statistically inconclusive. With simultaneous orders the 20/100 book beats simple smile by 10.6% [5.2, 15.3] but matched smile scores $9,000. Allow a second futures trade and simple smile wins by 5.0%. A one-close execution delay can overwhelm the difference. [See the failures, intervals and stronger controls](data/README.md).
 
+**[December 14, 2026, held separately](data/README.md#separate-december-14-2026-check).** We saved the rules during the session, before the close. The historical model cut pricing error by 8.5% on SPX and 10.6% on VIX against linear IV. Against rounded IV it improved SPX by 3.0% and effectively tied on VIX. The large book hit identical hedge limits under every rule. On the smaller protected book, RMS error across 25 strike combinations fell 35.3% against simple smile and 10.1% against equally protected smile. Those combinations share one market move.
+
 ## Three decisions
 
 ### Fill the missing strike

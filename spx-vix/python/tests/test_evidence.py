@@ -44,6 +44,42 @@ def test_published_measurements():
         assert not strong.clear
 
 
+def test_december_observation_is_separate_and_has_no_interval():
+    samples = [
+        "single_dec14",
+        "blocks_dec14",
+        "history_single_dec14",
+        "history_blocks_dec14",
+        "peers_single_dec14",
+        "peers_blocks_dec14",
+        "exchange_fit_single_dec14",
+        "exchange_fit_blocks_dec14",
+        "etf_dec14_short",
+        "etf_dec14_small",
+        "etf_dec14_insured",
+    ]
+    report = check(DATA, samples=samples)
+    for key in ("pricing_scores", "hedge_scores"):
+        for row in report[key]:
+            assert row["n"] == 1 and not row["clear"]
+            assert pd.isna(row["lo"]) and pd.isna(row["hi"])
+    price = pd.DataFrame(report["pricing_scores"]).set_index(["sample", "asset", "control"])
+    for asset, count, gain in [("SPX", 450, 8.49), ("VIX", 53, 10.62)]:
+        primary = price.loc["single_dec14", asset, "linear_iv"]
+        assert primary.contracts == count
+        assert primary.gain == pytest.approx(gain, abs=0.01)
+        for sample in ("history_single_dec14", "peers_single_dec14", "exchange_fit_single_dec14"):
+            other = price.loc[sample, asset, "linear_iv"]
+            assert other.contracts == count
+            assert other.baseline == pytest.approx(primary.baseline, abs=1e-10)
+    assert price.loc["single_dec14", "VIX", "rounded_iv"].gain < 0
+    hedge = pd.DataFrame(report["hedge_scores"]).set_index(["sample", "control"])
+    for control in ("smile", "matched_smile", "delta"):
+        assert hedge.loc["etf_dec14_short", control].gain == pytest.approx(0.0, abs=1e-9)
+    assert hedge.loc["etf_dec14_small", "smile"].gain > 0
+    assert hedge.loc["etf_dec14_small", "delta"].gain < 0
+
+
 def test_identical_masks_and_alternative_estimator():
     data = [
         pd.read_csv(DATA / f"{name}.csv")
