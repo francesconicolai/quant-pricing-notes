@@ -74,7 +74,7 @@ For a signed book, compare the [range for fixed fitted smiles](python/spx_vix/de
 
 To [reconcile two closes](python/README.md#explain-a-change-in-mark), keep the portfolio fixed and split the change into vanilla price, trigger probability and dependence. The engine also checks whether both a gain and a loss are possible under separate calibrations at the two closes.
 
-The joint fit preserves the two quoted marginal distributions when feasible. It cannot take credit for vanilla improvements already present in the separate fits. Dependence matters for the trigger, a portfolio of triggered claims, and [joint stress P&L](python/spx_vix/portfolio.py).
+The joint fit preserves the two quoted marginal distributions when feasible. It cannot take credit for vanilla improvements already present in the separate fits. Dependence matters for the trigger, a portfolio of triggered claims, and [joint stress P&L](python/spx_vix/portfolio.py). For comparison with a standard parametric model, [the 32-month-end Heston benchmark](data/README.md#parametric-benchmark-five-parameter-heston) shows five-parameter Heston missing held-out quotes by 2.77 SPX points and 0.118 VIX points versus 0.023 and 0.0054 for the refined joint fit.
 
 ### Choose and unwind the hedge
 

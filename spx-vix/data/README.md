@@ -98,6 +98,19 @@ On `single_2025` the trained mark fell inside the held-out bid and ask 99.86% of
 
 Columns ending in `_inside` are fractions, averaged first over strikes and then over dates. `_outside` is the mean distance to the nearer edge, counting zero inside. `_p95` is the 95th percentile of absolute premium error on that date. The single-close test also reports `mean_half`, the average half-spread in points. On `peers_single_2025` VIX, error improved by 0.00029 points against a typical daily mean half-spread of 0.02225 points. Average daily 95th-percentile error was 0.01135 for the model versus 0.01130 for linear IV.
 
+### Parametric benchmark: five-parameter Heston
+
+To illustrate why a standard parametric stochastic-volatility model struggles to fit SPX and VIX jointly, we compared the discrete joint calibration against a five-parameter Heston model (`v0, theta, kappa, xi, rho`) fitted jointly to the three smiles (with a VX forward penalty) across 32 month-ends from January 2023 through August 2025, withholding one-fifth of listed strikes on both VIX at $T$ and SPX at $T + 30$ days.
+
+| Same hidden quotes (32 month-ends) | SPX MAE (2,187 quotes) | VIX MAE (237 quotes) |
+| --- | ---: | ---: |
+| Five-parameter Heston | 2.770863 | 0.117775 |
+| Base discrete joint fit | 0.036966 | 0.010504 |
+| Refined discrete joint fit | 0.023117 | 0.005368 |
+| Linear IV in each market | 0.021511 | 0.005239 |
+
+Even with extreme mean reversion and volatility of volatility (see [heston_parameters.csv](heston_parameters.csv)), the five-parameter Heston fit misses held-out SPX quotes by 2.77 index points and VIX quotes by 0.12 points. The refined nonparametric joint fit cuts error by more than an order of magnitude to within 0.0016 points of linear IV on SPX and 0.00013 points on VIX while preserving a single joint martingale law. Linear IV still edges out the joint fit on standalone vanilla point estimates; the joint law is for contingent payoffs, conditional quantities, and cross-market consistency checks.
+
 ## Hedge simulation
 
 The main `complete_` rows use `batch --policy protected --controls --stress`. Start an independent book every tenth trading day. Hold the same short 30 SPX puts and short 120 VIX calls for five close-to-close intervals. At entry choose the two out-of-the-money strikes nearest 30 absolute delta. Use the eligible monthly VIX expiry nearest 45 days, the SPX expiry exactly 30 days later, the matching VX and the nearest ES with at least 21 days to go. The client book is already on the desk at midpoint. No client spread or commission is earned. No trading in either client contract is allowed.
